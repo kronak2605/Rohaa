@@ -6,10 +6,14 @@ const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY
 })
 
-export const generateAIResponse = async (prompt) => {
+export const generateAIResponse = async (
+  prompt,
+  config = {}
+) => {
   const response = await ai.models.generateContent({
     model: process.env.GEMINI_MODEL,
-    contents: prompt
+    contents: prompt,
+    config
   })
 
   if (!response.text) {
