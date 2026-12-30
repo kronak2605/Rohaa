@@ -54,7 +54,7 @@ export async function checkUsernameAvailability(username) {
     return { available: false, reason: 'Use at least 3 characters.' };
   }
   if (!API_BASE_URL) {
-    return { available: true, reason: 'Checked locally (backend not connected).' };
+    return null;
   }
   return apiRequest('/api/auth/username?u=' + encodeURIComponent(clean));
 }
@@ -81,10 +81,11 @@ export async function registerUser(payload) {
       'Account creation needs the backend server. Use Continue as guest to explore the workspace.'
     );
   }
-  const { password, confirmPassword, ...safeBody } = payload;
+  const safeBody = { ...payload };
+  delete safeBody.confirmPassword;
   const data = await apiRequest('/api/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ ...safeBody, password }),
+    body: JSON.stringify(safeBody),
   });
   return saveSessionProfile(data.user || data);
 }

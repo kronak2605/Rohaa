@@ -1,3 +1,4 @@
+import './AuthPage.css';
 import { useEffect, useState } from 'react';
 import RohaaLogo from './RohaaLogo';
 import ThemeToggle from './ThemeToggle';
@@ -81,7 +82,6 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
   useEffect(() => {
     const clean = username.trim();
     if (mode !== 'signup' || !clean) {
-      setUsernameStatus(null);
       return undefined;
     }
     let cancelled = false;
@@ -206,49 +206,44 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
     .toUpperCase();
 
   return (
-    <div
-      className="flex min-h-screen flex-col"
-      style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}
-    >
-      <header
-        className="w-full border-b px-6 py-4 md:px-10"
-        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <RohaaLogo />
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-        </div>
+    <div id="rohaa-auth" data-mode={mode}>
+      <header className="auth-nav stitched">
+        <RohaaLogo size={36} />
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </header>
 
-      <main className="grid flex-1 grid-cols-1 lg:grid-cols-12">
-        <section
-          className="flex items-center px-8 py-14 lg:col-span-5 lg:px-14"
-          style={{ backgroundColor: 'var(--surface-2)' }}
-        >
-          <div className="max-w-md space-y-4">
-            <h1 className="text-3xl leading-tight font-bold tracking-tight md:text-4xl">
-              Great projects start with a{' '}
-              <span style={{ color: 'var(--accent)' }}>clear understanding</span>.
-            </h1>
-            <p className="text-base leading-relaxed" style={{ color: 'var(--muted)' }}>
-              Turn client conversations into clear, actionable project briefs.
-            </p>
-          </div>
+      <main className="auth-layout">
+        <section className="auth-story stitched">
+          <svg viewBox="0 0 150 104" width="140" aria-hidden="true" fill="none">
+            <g stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+              <path d="M12 57C-6 36 17 8 48 16S120 3 123 30M136 65C155 92 97 105 80 90" strokeDasharray="3 6"/>
+              <g transform="rotate(-9 55 48)">
+                <rect x="20" y="26" width="76" height="53" rx="8" fill="#f7e4bb"/>
+                <path d="M22 29L53 55Q58 59 63 55L94 29M22 76L47 51M94 76L69 51" stroke="#754832"/>
+              </g>
+              <path d="M83 46H119Q129 46 129 56V72Q129 82 119 82H115L118 93L100 82H83Q73 82 73 72V56Q73 46 83 46Z" fill="#285744"/>
+              <path d="M88 64h.1m12 0h.1m12 0h.1" strokeWidth="5"/>
+              <path d="M110 12v12m-6-6h12m15 14h8m-4-4v8"/>
+            </g>
+          </svg>
+          <h1>
+            <span>One message.</span>{' '}
+            <span>Two interpretations.</span>{' '}
+            <em>Zero silent assumptions.</em>
+          </h1>
+          <p>Turn a client’s request into a clear brief and the questions worth asking.</p>
         </section>
 
-        <section className="flex items-center justify-center px-6 py-12 lg:col-span-7">
-          <div
-            className="w-full max-w-[440px] rounded-2xl border p-8 shadow-sm transition-all duration-300"
-            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-          >
-            <h2 className="text-2xl font-bold tracking-tight">Welcome to Rohaa</h2>
+        <section className="auth-panel stitched">
+          <div className="auth-content">
+            <h2 className="text-2xl font-bold tracking-tight">{mode === 'signin' ? 'Welcome back' : regStep === 1 ? 'Join Rohaa' : 'Your profile'}</h2>
             <p className="mt-1 text-sm" style={{ color: 'var(--muted)' }}>
-              Your workspace for clearer client requirements.
+              {mode === 'signin' ? 'Try Rohaa as a guest. No account needed.' : `Step ${regStep} of 2 · ${regStep === 1 ? 'Account details' : 'Developer details'}`}
             </p>
 
             <div
               className="relative mt-6 grid grid-cols-2 rounded-xl border p-1"
-              style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
+              style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}
             >
               <span
                 className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg transition-transform duration-300"
@@ -260,7 +255,9 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
               />
               <button
                 type="button"
+                aria-pressed={mode === 'signin'}
                 onClick={() => {
+                  setUsernameStatus(null);
                   setMode('signin');
                   setFormError('');
                 }}
@@ -271,6 +268,7 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
               </button>
               <button
                 type="button"
+                aria-pressed={mode === 'signup'}
                 onClick={() => {
                   setMode('signup');
                   setFormError('');
@@ -285,29 +283,42 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
             {mode === 'signin' ? (
               <form onSubmit={handleSignIn} className="mt-6 space-y-4">
                 <div>
-                  <h3 className="text-base font-semibold">Welcome back</h3>
-                  <p className="text-xs" style={{ color: 'var(--muted)' }}>
-                    Sign in to continue to your workspace.
-                  </p>
+                  <label htmlFor="login-username" className="mb-1.5 block text-sm font-medium">
+                    Username
+                  </label>
+                  <input
+                    id="login-username"
+                    name="username"
+                    autoComplete="username"
+                    required
+                    value={loginUsername}
+                    onChange={(e) => setLoginUsername(e.target.value)}
+                    placeholder="Enter your username"
+                    className="w-full rounded-xl border px-3.5 py-2.5 text-sm focus-visible:ring-2"
+                    style={inputStyle}
+                  />
                 </div>
 
                 <div>
-                  <label htmlFor="login-username" className="mb-1.5 block text-xs font-medium">
-                    Username
+                  <label htmlFor="login-password" className="mb-1.5 block text-sm font-medium">
+                    Password
                   </label>
-                                    <div className="relative">
+                  <div className="relative">
                     <input
                       id="login-password"
+                      name="password"
+                      autoComplete="current-password"
                       type={showLoginPw ? 'text' : 'password'}
                       required
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
                       placeholder="Enter your password"
-                      className="w-full rounded-xl border px-3.5 py-2.5 pr-14 text-sm outline-none"
+                      className="w-full rounded-xl border px-3.5 py-2.5 pr-14 text-sm focus-visible:ring-2"
                       style={inputStyle}
                     />
                     <button
                       type="button"
+                      aria-label={showLoginPw ? 'Hide password' : 'Show password'}
                       onClick={() => setShowLoginPw((v) => !v)}
                       className="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-medium"
                       style={{ color: 'var(--muted)' }}
@@ -323,42 +334,16 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                   </p>
                 )}
 
-                <div className="pt-1">
-                  <AnimatedActionButton type="submit" onClick={handleSignIn} className="w-full">
+                <div className="auth-action pt-1">
+                  <AnimatedActionButton type="submit" ariaLabel="Sign in" onClick={handleSignIn} className="w-full">
                     Sign in
                   </AnimatedActionButton>
                 </div>
-
-                <div className="text-center text-xs">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode('signup');
-                      setFormError('');
-                    }}
-                    className="font-medium underline underline-offset-4"
-                    style={{ color: 'var(--muted)' }}
-                  >
-                    Create an account
-                  </button>
-                </div>
               </form>
             ) : (
-              <div className="mt-6 space-y-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-base font-semibold">Create your workspace</h3>
-                    <p className="text-xs" style={{ color: 'var(--muted)' }}>
-                      Tell us a little about yourself to get started.
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-xs font-medium" style={{ color: 'var(--muted)' }}>
-                    Step {regStep} of 2
-                  </span>
-                </div>
-
+              <div className="signup-body">
                 {regStep === 1 ? (
-                  <div className="space-y-3.5">
+                  <div className="signup-fields">
                     <div className="flex items-center gap-3">
                       <div
                         className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border text-sm font-bold"
@@ -433,7 +418,10 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                         type="text"
                         required
                         value={username}
-                        onChange={(e) => setUsername(e.target.value)}
+                        onChange={(e) => {
+                          setUsernameStatus(null);
+                          setUsername(e.target.value);
+                        }}
                         placeholder="Choose a unique username"
                         className="w-full rounded-xl border px-3.5 py-2 text-sm outline-none"
                         style={inputStyle}
@@ -520,11 +508,11 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                         color: 'var(--accent-ink)',
                       }}
                     >
-                                            Continue to profile details
+                      Continue to profile details
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleCreateAccount} className="space-y-3.5">
+                  <form onSubmit={handleCreateAccount} className="signup-fields profile-fields">
                     <div>
                       <label htmlFor="reg-role" className="mb-1 block text-xs font-medium">
                         Professional role (optional)
@@ -668,7 +656,7 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                       </p>
                     )}
 
-                    <div className="flex items-center justify-between gap-3 pt-1">
+                    <div className="profile-actions flex items-center justify-between gap-3 pt-1">
                       <button
                         type="button"
                         onClick={() => setRegStep(1)}
@@ -686,12 +674,13 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
               </div>
             )}
 
-            <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--border)' }}>
+            <div className="auth-action mt-5 border-t pt-5" style={{ borderColor: 'var(--border)' }}>
               <AnimatedActionButton
                 type="button"
                 variant="secondary"
                 duration={450}
                 successHold={300}
+                ariaLabel="Continue as guest"
                 onClick={handleGuest}
                 className="w-full"
               >

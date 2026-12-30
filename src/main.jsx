@@ -1,11 +1,5 @@
 ﻿import './hideDeliverableChecklist.js';
 import './reportGridLayout.js';
-import './authTabSlide.js';
-import './spaceAuthTabs.js';
-import './centerWelcomeBack.js';
-import './signInFieldsFix.js';
-import './tagAuthLayout.js';
-import './positionSignInSubmit.js';
 import './leftTaglineBox.js';
 import './analysesScrollBox.js';
 import './briefTickDelay.js';
