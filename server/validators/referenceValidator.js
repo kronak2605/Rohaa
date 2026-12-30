@@ -49,8 +49,33 @@ export function validateReferences(analysis) {
       .filter(task => task.owner === owner)
       .map(task => task.task)
 
+        // Extract explicitly excluded features
 
-  return {
+  const explicitExclusions = analysis.exclusions
+    .filter(item => item.type === 'Excluded')
+    .map(item => item.requirement)
+
+  // Preserve future and conditional features
+
+  const pendingFeatures = analysis.exclusions
+    .filter(item =>
+      item.type === 'Future' ||
+      item.type === 'Conditional'
+    )
+    .map(item =>
+      `${item.type} (unconfirmed): ${item.evidence}`
+    )
+
+  // Combine unresolved decisions
+
+  const pendingDecisions = [
+    ...new Set([
+      ...(analysis.brief.pendingDecisions ?? []),
+      ...pendingFeatures
+    ])
+  ]
+
+   return {
     ...analysis,
 
     deliverables,
@@ -59,6 +84,10 @@ export function validateReferences(analysis) {
 
     brief: {
       ...analysis.brief,
+
+      exclusions: explicitExclusions,
+
+      pendingDecisions,
 
       developerResponsibilities:
         tasksFor('Developer'),
