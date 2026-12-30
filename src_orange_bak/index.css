@@ -1,0 +1,95 @@
+﻿@import "tailwindcss";
+
+:root,
+[data-theme='light'] {
+  --bg: #fff6ec;
+  --surface: #fffdf9;
+  --surface-2: #e7f0ec;
+  --forest: #14453d;
+  --forest-soft: #e7f0ec;
+  --accent: #7c3f1e;
+  --accent-hover: #633116;
+  --accent-ink: #fff6ec;
+  --ink: #1f2421;
+  --muted: #5c574f;
+  --border: #e2d5c5;
+  --success: #14453d;
+  --warning: #b56a0a;
+  --error: #a63232;
+}
+
+[data-theme='dark'] {
+  --bg: #121715;
+  --surface: #19211e;
+  --surface-2: #22302b;
+  --forest: #8fc7b8;
+  --forest-soft: #22302b;
+  --accent: #d4895c;
+  --accent-hover: #e29d73;
+  --accent-ink: #121715;
+  --ink: #f5efe6;
+  --muted: #b5ada0;
+  --border: #2c3833;
+  --success: #8fc7b8;
+  --warning: #e0a44b;
+  --error: #e06c6c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: 'Manrope', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  transition: background-color 280ms ease, color 280ms ease;
+}
+
+.rohaa-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.rohaa-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rohaa-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 9999px;
+}
+
+.rohaa-tick-path {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 28;
+  animation: rohaa-draw-check 320ms ease forwards;
+}
+
+@keyframes rohaa-draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.rohaa-spin {
+  animation: rohaa-rotate 750ms linear infinite;
+}
+
+@keyframes rohaa-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  .rohaa-tick-path,
+  .rohaa-spin {
+    animation: none !important;
+    transition: none !important;
+  }
+}
