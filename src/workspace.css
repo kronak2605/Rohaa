@@ -1,0 +1,234 @@
+#rohaa-top .workspace-nav, .nav-tools, .glass-nav, .glass-nav > button, .developer-row, .project-counts {
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+#rohaa-top .workspace-nav,.developer-row { width:100%; justify-content:space-between; }
+#rohaa-top .glass-nav {
+  gap:3px;
+  padding:4px;
+  background:linear-gradient(115deg,#ffffff25,#ffffff05),color-mix(in srgb,var(--forest) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--forest) 24%,transparent);
+  box-shadow:inset 0 1px 2px #ffffff96,0 3px 8px #301b1012;
+  backdrop-filter:blur(14px);
+  border-radius:40px;
+}
+#rohaa-top .glass-nav > button {
+  border-radius:36px;
+  padding:9px 12px;
+  font-size:14px;
+  font-weight:600;
+  gap:0;
+  color:var(--accent);
+  transition:background .25s,box-shadow .25s;
+}
+#rohaa-top .glass-nav > button span {
+  max-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  transition:max-width .3s,padding .3s;
+  color:inherit !important;
+}
+#rohaa-top .glass-nav > button svg {
+  width:19px; height:19px; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round;
+}
+#rohaa-top .glass-nav:not(:has(> button:is(:hover,:focus-visible))) > button:first-child,
+#rohaa-top .glass-nav > button:is(:hover,:focus-visible) {
+  background:linear-gradient(150deg,#ffffff40,transparent),var(--accent);
+  color:var(--accent-ink);
+  box-shadow:inset 0 1px 3px #ffffffb0,0 2px 5px #30261833;
+}
+#rohaa-top .glass-nav:not(:has(> button:is(:hover,:focus-visible))) > button:first-child span,
+#rohaa-top .glass-nav > button:is(:hover,:focus-visible) span {max-width:110px;padding-left:8px}
+#rohaa-top button:enabled {cursor:pointer}
+#rohaa-top :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+#rohaa-top .workspace-main, #rohaa-top .desk {display:flex; flex-direction:column; gap:var(--gap); min-width:0; background:transparent !important}
+#rohaa-top .workspace-grid {min-height:calc(100svh - var(--nav-height) - 3 * var(--gap))}
+#rohaa-top .story-copy {margin-block:auto}
+#rohaa-top .brief-launch {
+  margin-top:26px;
+  width:100%;
+  padding-top:26px;
+  border-top:1px solid #ffe2ba66;
+  text-align:center;
+}
+#rohaa-top .brief-launch > span {width:100%}
+#rohaa-top .brief-launch button:not(.rohaa-stage-round):not(:disabled) {
+  width:100% !important;
+  height:54px;
+  font-size:clamp(14px,6.5cqi,20px);
+  background:#cfebbd !important;
+  color:#163e2c !important;
+  box-shadow:0 4px 0 #92ae82,0 9px 16px #23120445;
+}
+#rohaa-top .brief-launch button:hover {filter:brightness(1.06)}
+#rohaa-top .brief-launch button span {color:inherit !important}
+#rohaa-top .developer, #rohaa-top .analyses {padding:clamp(22px,2vw,34px)}
+.developer-row {flex-wrap:wrap;overflow-wrap:anywhere}
+.project-counts {gap:20px}
+.project-counts div {display:flex;flex-direction:column-reverse;align-items:center;border-left:1px solid var(--border);padding-left:20px}
+.project-counts dt {font-size:12px;color:var(--muted)}
+.project-counts dd {font:bold 25px Georgia,serif;color:var(--accent)}
+#rohaa-top .analyses {flex:1;display:flex;flex-direction:column}
+#rohaa-top .glass-theme {
+  display:flex;
+  align-items:center;
+  border-left:1px solid color-mix(in srgb,var(--forest) 32%,transparent);
+  padding-inline:9px 2px;
+}
+#rohaa-top .glass-theme button {box-shadow:inset 0 1px 4px #37241320}
+@media (max-width:380px) {
+  #rohaa-top .glass-nav > button {padding-inline:6px;font-size:12px}
+}
+#rohaa-top .analyses h2, #rohaa-about h2 {font:bold clamp(24px,2vw,32px) Georgia,serif}
+#rohaa-top .analyses button[aria-pressed=true] {background:var(--accent) !important;color:var(--accent-ink) !important}
+#rohaa-top :is(.workspace-main,.workspace-nav) :is(h2,h3,strong,button span) {color:inherit !important}
+#rohaa-top .workspace-main :is(input,select) {background:var(--bg) !important;color:var(--ink) !important;border-color:var(--border) !important;max-width:100%}
+#rohaa-top footer {padding-inline:16px}
+@media(max-width:1100px){
+  #rohaa-top .project-counts {gap:10px}
+  #rohaa-top .project-counts div {padding-left:10px}
+}
+@media(max-width:900px){
+  #rohaa-top .brief-launch {margin-top:14px;padding-top:14px}
+  #rohaa-top .brief-launch > span {max-width:290px}
+  #rohaa-top .workspace-grid {min-height:auto}
+}
+@media(max-width:700px){
+  #rohaa-top .workspace-nav {flex-wrap:wrap;gap:6px}
+  #rohaa-top .nav-tools {display:contents}
+  #rohaa-top .glass-nav {order:5;margin:auto;flex-basis:100%;justify-content:center}
+  #rohaa-top .workspace-nav > button {margin-right:auto}
+  #rohaa-top .auth-nav {padding:18px 22px;width:100%}
+  #rohaa-top .analyses input {width:100%}
+  #rohaa-top .developer-row {justify-content:center}
+  #rohaa-top .project-counts div:first-child {border:0;padding:0}
+  #rohaa-top .analyses button[aria-pressed] {padding-inline:8px}
+}
+#rohaa-top .desk {border:0 !important}
+#rohaa-top .glass-nav {padding:3px}
+#rohaa-top .glass-nav > button {padding-block:6px}
+#rohaa-top .nav-tools [role=switch] span {color:var(--accent-ink) !important}
+#rohaa-top .workspace-main :is(.developer,.analyses,#rohaa-about) p {color:var(--muted) !important}
+#rohaa-top .workspace-main .developer-row p:first-child {color:var(--ink) !important}
+#rohaa-top .brief-launch > span {height:54px !important}
+@media (max-width:900px) {
+  #rohaa-top .auth-story {padding-bottom:32px}
+}
+@media (max-width:700px) {
+  #rohaa-top .workspace-nav {padding-block:9px}
+}
+@media (min-width:901px) and (max-height:780px) {
+  #rohaa-top .auth-story {padding-block:28px}
+  #rohaa-top .auth-story svg {width:110px}
+  #rohaa-top .auth-story h1 {margin-block:16px}
+  #rohaa-top .brief-launch {margin-top:18px;padding-top:18px}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  html:has(#rohaa-top), #rohaa-top .project-list {scroll-behavior:smooth}
+}
+#rohaa-top .project-list {
+  overflow-y:auto;
+  border-top:1px solid var(--border);
+  max-height:55svh;
+}
+@media (min-width:901px) {
+  #rohaa-top .project-list {flex:1 1 0;min-height:205px;max-height:none}
+}
+#rohaa-top .brief-card {
+  display:flex;
+  align-items:center;
+  background:transparent !important;
+  border-bottom:1px solid var(--border);
+  transition:background-color .15s;
+}
+#rohaa-top .brief-card:is(:hover,:focus-within,[data-new=true]) {
+  background:color-mix(in srgb,var(--ink) 5%,transparent) !important;
+}
+#rohaa-top .brief-open:focus-visible {outline-offset:-2px}
+.brief-open {
+  min-width:0;
+  flex:1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 18px;
+  padding:13px 10px;
+  text-align:left;
+  font-size:13px;
+}
+.brief-details {
+  display:grid;
+  gap:3px;
+  flex:1 1 150px;
+  overflow-wrap:anywhere;
+}
+.brief-details strong {font-size:16px}
+#rohaa-top .workspace-main .brief-details span, .brief-open time {color:var(--muted) !important}
+.brief-status {display:flex;align-items:center;gap:6px;font-weight:600}
+.brief-status::before {content:'';width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.brief-status[data-status="Active"]::before {background:var(--accent)}
+.brief-state {font-size:12px}
+.brief-tools {display:flex;gap:4px;align-items:center;padding:0 6px}
+.brief-tools button {padding:8px;color:var(--accent);font-weight:600;font-size:13px;border-radius:8px}
+.brief-tools button:hover {text-decoration:underline}
+.brief-tools button:last-child {color:var(--error)}
+#rohaa-about {
+  min-height:calc(100svh - 2 * var(--gap));
+  scroll-margin-top:var(--gap);
+  display:flex;
+  flex-direction:column;
+  gap:var(--gap);
+}
+#rohaa-about .about-content {
+  display:grid;
+  flex:1;
+  align-content:center;
+  gap:clamp(24px,6vh,75px);
+  padding:clamp(32px,5vw,88px);
+}
+.about-intro {display:grid;grid-template-columns:1.15fr 1fr;gap:6vw;align-items:center}
+#rohaa-about .about-intro h2 {font-size:clamp(32px,3.6vw,64px);margin-bottom:16px;line-height:1.08}
+.about-intro p {font-size:clamp(16px,1.25vw,21px);line-height:1.6;max-width:54ch}
+.about-intro blockquote {
+  background:var(--story);
+  color:#fff3db;
+  padding:clamp(24px,3vw,48px);
+  border-radius:26px 26px 26px 4px;
+  font:italic clamp(23px,2vw,36px)/1.28 Georgia,serif;
+}
+.about-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4vw;counter-reset:step}
+.about-steps li {border-top:1px dashed var(--thread);padding-top:20px;counter-increment:step}
+.about-steps h3 {display:flex;align-items:center;gap:12px;font-size:clamp(17px,1.35vw,24px);font-weight:650;margin-bottom:10px}
+.about-steps h3::before {
+  content:counter(step);
+  border-radius:50%;
+  flex:none;
+  width:32px;
+  line-height:32px;
+  text-align:center;
+  font-size:15px;
+  color:var(--accent-ink);
+  background:var(--accent);
+}
+.about-steps p {font-size:clamp(15px,1.1vw,19px);line-height:1.6}
+#rohaa-top .workspace-footer {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:24px 4vw;
+  gap:14px;
+  font-size:14px;
+  text-align:center;
+}
+.workspace-footer button {background:var(--accent);color:var(--accent-ink);border-radius:30px;padding:10px 18px;font-weight:600}
+@media(max-width:800px){
+  .about-intro,.about-steps {grid-template-columns:1fr;gap:20px}
+  #rohaa-top .workspace-footer {flex-direction:column;padding:26px}
+  .brief-card {flex-direction:column;align-items:stretch}
+  .brief-details {flex-basis:100%}
+  .brief-open {padding-bottom:6px}
+  .brief-tools {border:0;justify-content:flex-end;padding-bottom:9px}
+  #rohaa-top .project-list {max-height:55svh}
+}

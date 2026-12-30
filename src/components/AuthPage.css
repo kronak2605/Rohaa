@@ -1,5 +1,5 @@
 /* Keep the sign-in palette independent of the workspace theme. */
-#rohaa-auth {
+:is(#rohaa-auth, #rohaa-top) {
   --bg: #f6efdf;
   --surface: #fffbf1;
   --surface-2: #eee4d2;
@@ -13,6 +13,7 @@
   --accent-ink: #fffdf5;
   --error: #a52b22;
   --success: var(--accent);
+  --nav-height: 78px;
   --gap: clamp(16px, 1.6vw, 32px);
   display: flex;
   flex-direction: column;
@@ -23,7 +24,7 @@
   color: var(--ink);
   font-family: "Segoe UI", system-ui, sans-serif;
 }
-[data-theme="dark"] #rohaa-auth {
+[data-theme="dark"] :is(#rohaa-auth, #rohaa-top) {
   color-scheme: dark;
   --bg: #1b1613;
   --surface: #2b221e;
@@ -38,15 +39,15 @@
   --accent-ink: #153626;
   --error: #ffa89a;
 }
-#rohaa-auth .stitched {
+:is(#rohaa-auth, #rohaa-top) .stitched {
   position: relative;
   border-radius: 26px;
   border: 1px solid var(--border);
   background: var(--surface) !important;
   color: var(--ink) !important;
-  box-shadow: 0 6px 16px #42200d0c !important;
+  box-shadow: 0 4px 0 #502b1315, 0 10px 20px -6px #42200d36 !important;
 }
-#rohaa-auth .stitched::after {
+:is(#rohaa-auth, #rohaa-top) .stitched::after {
   content: "";
   position: absolute;
   inset: 8px;
@@ -62,21 +63,23 @@
   border-radius: 13px;
   pointer-events: none;
 }
-#rohaa-auth .auth-nav {
+:is(#rohaa-auth, #rohaa-top) .auth-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 92px;
-  padding: 16px clamp(24px, 3vw, 60px);
+  min-height: 78px;
+  width: 95%;
+  margin-inline: auto;
+  padding: 12px clamp(24px, 3vw, 60px);
 }
-#rohaa-auth .auth-layout {
+:is(#rohaa-auth, #rohaa-top) .auth-layout {
   flex: 1;
   display: grid;
   grid-template-columns: 26% minmax(0, 1fr);
   gap: var(--gap);
   background: transparent !important;
 }
-#rohaa-auth .auth-story {
+:is(#rohaa-auth, #rohaa-top) .auth-story {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
@@ -86,17 +89,17 @@
   --thread: #ddbd90;
   background: var(--story) !important;
   color: #fff2d8 !important;
-  box-shadow: 0 12px 24px -8px #381b094a !important;
+  box-shadow: 0 5px 0 #381b092b, 0 14px 22px -7px #381b0952 !important;
 }
-#rohaa-auth .auth-story h1 {
+:is(#rohaa-auth, #rohaa-top) .auth-story h1 {
   font: 500 clamp(25px, 11.8cqi, 56px)/1.14 Georgia, serif;
   letter-spacing: -.035em;
   margin: 26px 0;
   color: inherit !important;
 }
-#rohaa-auth .auth-story h1 > * { display: block; color: inherit !important; }
-#rohaa-auth .auth-story h1 em { color: #cce6bd !important; }
-#rohaa-auth .auth-story p { max-width: 33ch; line-height: 1.6; color: #f3dfc7 !important; }
+:is(#rohaa-auth, #rohaa-top) .auth-story h1 > * { display: block; color: inherit !important; }
+:is(#rohaa-auth, #rohaa-top) .auth-story h1 em { color: #cce6bd !important; }
+:is(#rohaa-auth, #rohaa-top) .auth-story p { max-width: 33ch; line-height: 1.6; color: #f3dfc7 !important; }
 #rohaa-auth .auth-panel {
   display: grid;
   place-items: center;
@@ -107,8 +110,8 @@
 #rohaa-auth .auth-content > :is(h2,p) { text-align: center; }
 #rohaa-auth h2 { font: bold clamp(28px, 2.4vw, 40px)/1.2 Georgia, serif; }
 #rohaa-auth :is(h2,h3,label,button span) { color: inherit !important; }
-#rohaa-auth .auth-nav > span span:first-child { color: var(--ink) !important; }
-#rohaa-auth .auth-nav > span span:last-child { color: var(--accent) !important; }
+:is(#rohaa-auth, #rohaa-top) .auth-nav > span span:first-child { color: var(--ink) !important; }
+:is(#rohaa-auth, #rohaa-top) .auth-nav > span span:last-child { color: var(--accent) !important; }
 #rohaa-auth [role="switch"] span { color: var(--accent-ink) !important; }
 #rohaa-auth p { color: var(--muted) !important; }
 #rohaa-auth [role="alert"] { color: var(--error) !important; }
@@ -130,13 +133,13 @@
 #rohaa-auth button:enabled { cursor: pointer; }
 #rohaa-auth button:enabled:hover { filter: brightness(.94); }
 @media (max-width: 900px) {
-  #rohaa-auth { --gap: 12px; }
-  #rohaa-auth .auth-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  #rohaa-auth .auth-nav { min-height: 76px; }
-  #rohaa-auth .auth-story { padding: 24px; align-items: center; text-align: center; }
-  #rohaa-auth .auth-story :is(svg,p) { display: none; }
-  #rohaa-auth .auth-story h1 { font-size: clamp(20px,5vw,28px); margin: 0; }
-  #rohaa-auth .auth-story h1 span { display: inline; }
+  :is(#rohaa-auth, #rohaa-top) { --gap: 12px; }
+  :is(#rohaa-auth, #rohaa-top) .auth-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  :is(#rohaa-auth, #rohaa-top) .auth-nav { min-height: 76px; }
+  :is(#rohaa-auth, #rohaa-top) .auth-story { padding: 24px; align-items: center; text-align: center; }
+  :is(#rohaa-auth, #rohaa-top) .auth-story :is(svg,p) { display: none; }
+  :is(#rohaa-auth, #rohaa-top) .auth-story h1 { font-size: clamp(20px,5vw,28px); margin: 0; }
+  :is(#rohaa-auth, #rohaa-top) .auth-story h1 span { display: inline; }
   #rohaa-auth .auth-panel { padding: 30px 22px; }
   #rohaa-auth .auth-content > .grid button { font-size: 13px; }
 }

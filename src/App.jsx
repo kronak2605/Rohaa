@@ -1,4 +1,6 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import BriefStory from './components/BriefStory';
+import './workspace.css';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import RohaaLogo from './components/RohaaLogo';
 import ThemeToggle from './components/ThemeToggle';
 import AnimatedActionButton from './components/AnimatedActionButton';
@@ -61,7 +63,7 @@ export default function App() {
 
   const [filter, setFilter] = useState('All');
   const [search, setSearch] = useState('');
-  const [sortBy, setSortBy] = useState('updated');
+  const [sortBy, setSortBy] = useState('oldest');
   const [showAllSkills, setShowAllSkills] = useState(false);
 
   const [profileOpen, setProfileOpen] = useState(false);
@@ -71,8 +73,7 @@ export default function App() {
   const [editBio, setEditBio] = useState('');
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [modalSample, setModalSample] = useState(false);
-  const [openMenuId, setOpenMenuId] = useState(null);
+  const listRef = useRef(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [highlightId, setHighlightId] = useState(null);
   const [toast, setToast] = useState('');
@@ -90,7 +91,7 @@ export default function App() {
     function onKeyDown(e) {
       if (e.key === 'Escape') {
         setProfileOpen(false);
-        setOpenMenuId(null);
+
         setEditProfileOpen(false);
       }
     }
@@ -131,9 +132,11 @@ export default function App() {
 
   async function handleCreateProject({ title, requestText, client }) {
     const record = createProjectRecord({ title, requestText, client });
-    setProjects((prev) => [record, ...prev]);
+    setProjects((prev) => [...prev, record]);
+    setFilter('All');
+    setSearch('');
+    setSortBy('oldest');
     setModalOpen(false);
-    setModalSample(false);
     setHighlightId(record.id);
     window.setTimeout(() => setHighlightId(null), 2200);
     showToast('Project created. Your analysis is in progress.');
@@ -173,6 +176,13 @@ export default function App() {
 
   const activeCount = projects.filter((p) => p.status === 'Active').length;
   const closedCount = projects.filter((p) => p.status === 'Closed').length;
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (list && highlightId) {
+      list.scrollTo({ top: list.scrollHeight, behavior: 'instant' });
+    }
+  }, [highlightId]);
 
   const visibleProjects = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -225,48 +235,40 @@ export default function App() {
       style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}
     >
       <header
-        className="sticky top-0 z-30 border-b px-6 py-4 md:px-10"
+        className="auth-nav stitched z-30"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
-        <div className="flex w-full items-center justify-between gap-4">
+        <div className="workspace-nav">
           <button type="button" onClick={() => setSelectedProjectId(null)}>
-            <RohaaLogo />
+            <RohaaLogo size={36} />
           </button>
 
-          <div className="flex items-center gap-4">
-            <nav className="hidden items-center gap-5 text-sm font-medium sm:flex">
-              <button
-                type="button"
+          <div className="nav-tools">
+            <nav className="glass-nav" aria-label="Main navigation">
+              <button type="button" aria-label="Workspace" title="Workspace"
                 onClick={() => {
                   setSelectedProjectId(null);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="border-b-2 py-1"
-                style={{ borderColor: 'var(--accent)', color: 'var(--ink)' }}
-              >
-                Workspace
+                  window.scrollTo({ top: 0, behavior: 'auto' });
+                }}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="18" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+                <span>Workspace</span>
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedProjectId(null);
-                  window.setTimeout(() => {
-                    document
-                      .getElementById('rohaa-about')
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  }, 60);
-                }}
-                className="py-1"
-                style={{ color: 'var(--muted)' }}
-              >
-                About
-              </button>
-            </nav>
 
-            <ThemeToggle
-              theme={theme}
-              onToggle={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-            />
+              <button type="button" title="About Rohaa" aria-label="About Rohaa"
+                onClick={() => {
+                  setSelectedProjectId(null);
+                  window.requestAnimationFrame(() => document.getElementById('rohaa-about')?.scrollIntoView({ behavior: 'auto' }));
+                }}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+                <span>About</span>
+              </button>
+              <div className="glass-theme">
+                <ThemeToggle
+                  theme={theme}
+                  onToggle={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+                />
+              </div>
+            </nav>
 
             <div className="relative">
               <button
@@ -363,39 +365,27 @@ export default function App() {
           }}
         />
       ) : (
-        <main className="w-full p-0">
-          <div
-            data-rohaa-split="1"
-            className="grid min-h-[calc(100vh-110px)] w-full grid-cols-1 items-stretch pb-8 lg:grid-cols-12"
-          >
-            <section className="space-y-5 px-8 py-10 lg:col-span-4">
-              <h1 className="hero-tagline">
-  <span className="tagline-forest">Understand</span>
-  <span className="tagline-forest">the</span>
-  <span className="tagline-forest">request.</span>
-  <span className="tagline-terracotta">Define</span>
-  <span className="tagline-terracotta">the</span>
-  <span className="tagline-terracotta">scope.</span>
-</h1>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
-                Turn client messages into clear project briefs, uncover missing details and ask the right questions before development begins.
-              </p>
+        <main className="workspace-main">
+          <div className="auth-layout workspace-grid">
+            <section className="auth-story stitched">
+              <BriefStory />
+              <div className="brief-launch">
               <AnimatedActionButton
                 duration={300}
                 successHold={220}
                 onClick={() => {
-                  setModalSample(false);
                   setModalOpen(true);
                   return true;
                 }}
               >
-                + New project brief →
+                + New project brief
               </AnimatedActionButton>
+              </div>
             </section>
 
-            <section className="space-y-6 px-8 py-8 lg:col-span-8">
-              <div className="space-y-4 border-b p-6" style={cardStyle}>
-                <div className="flex items-start justify-between gap-4">
+            <section className="desk">
+              <div className="developer stitched space-y-2" style={cardStyle}>
+                <div className="developer-row">
                   <div className="flex items-center gap-3.5">
                     <div
                       className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border text-sm font-bold"
@@ -424,19 +414,11 @@ export default function App() {
                       </p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditName(session.fullName || '');
-                      setEditRole(session.role || '');
-                      setEditBio(session.bio || '');
-                      setEditProfileOpen(true);
-                    }}
-                    className="rounded-xl border px-3 py-1.5 text-xs font-medium"
-                    style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
-                  >
-                    Edit profile
-                  </button>
+                  <dl className="project-counts">
+                    {[[activeCount, 'Active'], [closedCount, 'Closed']].map(([value, label]) => (
+                      <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                    ))}
+                  </dl>
                 </div>
 
                 {session.bio && (
@@ -473,7 +455,7 @@ export default function App() {
                 )}
               </div>
 
-                           <div className="space-y-4 border-b p-6" style={cardStyle}>
+              <div className="analyses stitched space-y-4" style={cardStyle}>
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-bold tracking-tight">
@@ -507,6 +489,7 @@ export default function App() {
                     ].map((tab) => (
                       <button
                         key={tab.key}
+                        aria-pressed={filter === tab.key}
                         type="button"
                         onClick={() => setFilter(tab.key)}
                         className="rounded-xl border px-3 py-1.5 font-semibold"
@@ -526,6 +509,7 @@ export default function App() {
 
                   <input
                     type="search"
+                    aria-label="Search projects or clients"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search projects or clients..."
@@ -534,254 +518,84 @@ export default function App() {
                   />
                 </div>
 
-                <div className="rohaa-scroll max-h-[42vh] space-y-2.5 overflow-y-auto pr-1">
-                  {visibleProjects.length === 0 ? (
-                    <div
-                      className="space-y-3 border-y px-5 py-8 text-center"
-                      style={inputStyle}
-                    >
-                      <p className="text-sm font-semibold">
-                        Your first brief starts here
-                      </p>
-                      <p
-                        className="mx-auto max-w-md text-xs"
-                        style={{ color: 'var(--muted)' }}
-                      >
-                        Add a client request to identify confirmed requirements,
-                        missing information and questions worth asking.
-                      </p>
-                      <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                        <AnimatedActionButton
-                          duration={260}
-                          successHold={200}
-                          onClick={() => {
-                            setModalSample(false);
-                            setModalOpen(true);
-                            return true;
-                          }}
-                        >
-                          Create your first brief
-                        </AnimatedActionButton>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setModalSample(true);
-                            setModalOpen(true);
-                          }}
-                          className="text-xs font-semibold underline"
-                          style={{ color: 'var(--accent)' }}
-                        >
-                          Try a sample request
+                <div className="project-list rohaa-scroll" role="region" aria-label="Project list" ref={listRef}>
+                  {projects.length > 0 && !visibleProjects.length && (
+                    <p role="status">No projects match your search or filter.</p>
+                  )}
+                  {visibleProjects.map((proj) => (
+                    <article className="brief-card" key={proj.id} data-new={highlightId === proj.id}>
+                      <button type="button" className="brief-open" onClick={() => setSelectedProjectId(proj.id)}>
+                        <span className="brief-details">
+                          <strong>{proj.title}</strong>
+                          <span>{proj.client?.name || 'Client not specified'}</span>
+                        </span>
+                        <time dateTime={proj.createdAt}>{formatDateLabel(proj.createdAt)}</time>
+                        <span className="brief-status" data-status={proj.status}>{proj.status}</span>
+                        {['Analysing', 'Failed'].includes(proj.analysisState) && (
+                          <span className="brief-state">{proj.analysisState}</span>
+                        )}
+                      </button>
+                      <div className="brief-tools">
+                        <button type="button" onClick={() => updateProject(proj.id, {
+                          status: proj.status === 'Active' ? 'Closed' : 'Active',
+                        })}>{proj.status === 'Active' ? 'Close' : 'Reopen'}</button>
+                        <button type="button" aria-label={'Delete ' + proj.title} title="Delete project"
+                          onClick={() => setConfirmDeleteId(proj.id)}>
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                            <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>
+                          </svg>
                         </button>
                       </div>
-                    </div>
-                  ) : (
-                    visibleProjects.map((proj) => {
-                      const pending =
-                        (proj.analysis?.unclear?.length || 0) +
-                        (proj.analysis?.missing?.length || 0);
-                      return (
-                        <div
-                          key={proj.id}
-                          className="relative flex items-center justify-between gap-3 border-b px-4 py-3.5 transition-colors"
-                          style={{
-                            backgroundColor:
-                              highlightId === proj.id
-                                ? 'var(--surface-2)'
-                                : 'var(--bg)',
-                            borderColor:
-                              highlightId === proj.id
-                                ? 'var(--accent)'
-                                : 'var(--border)',
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setSelectedProjectId(proj.id)}
-                            className="min-w-0 flex-1 text-left"
-                          >
-                            <p className="truncate text-sm font-semibold">
-                              {proj.title}
-                            </p>
-                            <p
-                              className="mt-0.5 truncate text-xs"
-                              style={{ color: 'var(--muted)' }}
-                            >
-                              {proj.client?.name
-                                ? 'Client: ' + proj.client.name + ' · '
-                                : ''}
-                              {formatDateLabel(proj.updatedAt)} · {proj.status} ·{' '}
-                              {proj.analysisState}
-                              {pending > 0
-                                ? ' · ' + pending + ' decisions pending'
-                                : ''}
-                            </p>
-                          </button>
-
-                          <button
-                            type="button"
-                            aria-label="Project options"
-                            onClick={() =>
-                              setOpenMenuId((cur) =>
-                                cur === proj.id ? null : proj.id
-                              )
-                            }
-                            className="rounded-lg px-2 py-1 text-base"
-                            style={{ color: 'var(--muted)' }}
-                          >
-                            ⋯
-                          </button>
-
-                          {openMenuId === proj.id && (
-                            <div
-                              className="absolute top-12 right-3 z-30 w-44 rounded-xl border p-1.5 text-xs shadow-lg"
-                              style={cardStyle}
-                            >
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  setSelectedProjectId(proj.id);
-                                }}
-                                className="w-full rounded-lg px-3 py-1.5 text-left"
-                              >
-                                Open brief
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  updateProject(proj.id, {
-                                    status:
-                                      proj.status === 'Active'
-                                        ? 'Closed'
-                                        : 'Active',
-                                  });
-                                  setOpenMenuId(null);
-                                }}
-                                className="w-full rounded-lg px-3 py-1.5 text-left"
-                              >
-                                {proj.status === 'Active'
-                                  ? 'Mark as closed'
-                                  : 'Reopen project'}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  setConfirmDeleteId(proj.id);
-                                }}
-                                className="w-full rounded-lg px-3 py-1.5 text-left font-semibold"
-                                style={{ color: 'var(--error)' }}
-                              >
-                                Delete project
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
+                    </article>
+                  ))}
                 </div>
               </div>
             </section>
           </div>
-          <section
-            id="rohaa-about"
-            className="mt-16 space-y-6 rounded-2xl border p-8"
-            style={cardStyle}
-          >
-            <div className="max-w-3xl space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight">
-                Why we built Rohaa
-              </h2>
-              <p
-                className="text-sm leading-relaxed"
-                style={{ color: 'var(--muted)' }}
-              >
-                A client asks for a simple website. The developer imagines three
-                pages, while the client expects online payments, booking and an
-                admin dashboard. Both agreed to the same message, but they
-                understood different projects. Rohaa helps freelancers identify
-                these differences early, clarify unanswered questions and
-                prepare a brief everyone can understand.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="rounded-xl border p-4" style={inputStyle}>
-                <h3 className="text-sm font-semibold">
-                  Expectation Gap Simulator
-                </h3>
-                <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>
-                  Explore different interpretations of the same requirement
-                  before committing to an implementation.
-                </p>
+          <div className="about-page" id="rohaa-about">
+            <section className="about-content stitched" aria-labelledby="why-heading">
+              <div className="about-intro">
+                <div>
+                  <h2 id="why-heading">Why we built Rohaa</h2>
+                  <p>One short message can send a client and a developer in different directions. Rohaa helps them agree on the work before anyone starts building.</p>
+                </div>
+                <blockquote>
+                  “Can you build a simple restaurant website by Friday?”
+                </blockquote>
               </div>
-              <div className="rounded-xl border p-4" style={inputStyle}>
-                <h3 className="text-sm font-semibold">Evidence-Linked Brief</h3>
-                <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>
-                  Trace confirmed requirements back to the client&apos;s
-                  original words.
-                </p>
+              <ol className="about-steps">
+                <li>
+                  <h3>Check the wording</h3>
+                  <p>The client asked for a restaurant website. Rohaa links each confirmed requirement to the words that support it.</p>
+                </li>
+                <li>
+                  <h3>Spot the gap</h3>
+                  <p>“Simple” could mean a menu and opening hours. The client might also expect online orders. Ask which features they need.</p>
+                </li>
+                <li>
+                  <h3>Agree on the brief</h3>
+                  <p>Confirm which Friday they mean and what needs to be live. Edit the brief and share the checklist once you agree.</p>
+                </li>
+              </ol>
+            </section>
+            <footer className="workspace-footer stitched">
+              <RohaaLogo size={30} />
+              <div>
+                <strong>The Strikers · CodeOfDuty Hackathon</strong>
+                <p>Ronak Kesarwani &amp; Hansika Challagundla</p>
               </div>
-              <div className="rounded-xl border p-4" style={inputStyle}>
-                <h3 className="text-sm font-semibold">Living Brief</h3>
-                <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>
-                  Keep the project brief updated as the client answers
-                  clarification questions, alongside contradiction detection.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <footer
-            className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t py-8 text-xs"
-            style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
-          >
-            <div className="space-y-1">
-              <RohaaLogo size={22} />
-              <p>Clearer requirements. Better projects.</p>
-            </div>
-
-            <div className="flex items-center gap-5 font-medium">
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              >
-                Workspace
+              <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'auto' })}>
+                Back to workspace ↑
               </button>
-              <button
-                type="button"
-                onClick={() =>
-                  document
-                    .getElementById('rohaa-about')
-                    ?.scrollIntoView({ behavior: 'smooth' })
-                }
-              >
-                About
-              </button>
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              >
-                Back to top
-              </button>
-            </div>
-
-            <p>
-              Built by The strikers · Ronak Kesarwani and Hansika Challagundla ·
-              CodeOfDuty Hackathon
-            </p>
-          </footer>
+            </footer>
+          </div>
         </main>
       )}
 
       <NewProjectModal
         isOpen={modalOpen}
-        initialSample={modalSample}
         onClose={() => {
           setModalOpen(false);
-          setModalSample(false);
         }}
         onSubmitProject={handleCreateProject}
       />

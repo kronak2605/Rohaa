@@ -1,16 +1,5 @@
 const PROJECTS_KEY = 'rohaa-projects-v1';
 
-export const SAMPLE_REQUEST = {
-  title: 'Saffron Hearth Bistro — Website Redesign',
-  requestText:
-    "We need a simple website for Saffron Hearth Bistro. I'll send the food photos this week. Let customers order online, though no online payments for now. We need it ASAP. Keep it to three pages: Home, Menu, About and Contact.",
-  client: {
-    name: 'Meera Kulkarni',
-    phone: '',
-    email: '',
-  },
-};
-
 export function loadProjects() {
   try {
     const raw = localStorage.getItem(PROJECTS_KEY);

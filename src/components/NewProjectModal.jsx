@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import AnimatedActionButton from './AnimatedActionButton';
-import { SAMPLE_REQUEST } from '../services/projectService';
 
 export default function NewProjectModal({
   isOpen,
-  initialSample = false,
   onClose,
   onSubmitProject,
 }) {
@@ -23,31 +21,15 @@ export default function NewProjectModal({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    if (initialSample) {
-      setTitle(SAMPLE_REQUEST.title);
-      setRequestText(SAMPLE_REQUEST.requestText);
-      setClientName(SAMPLE_REQUEST.client.name);
-      setClientPhone(SAMPLE_REQUEST.client.phone);
-      setClientEmail(SAMPLE_REQUEST.client.email);
-    }
-
     const timer = window.setTimeout(() => {
       titleInputRef.current?.focus();
     }, 40);
 
-    function onKeyDown(e) {
-      if (e.key === 'Escape') {
-        requestClose();
-      }
-    }
-    window.addEventListener('keydown', onKeyDown);
-
     return () => {
       document.body.style.overflow = prevOverflow;
       window.clearTimeout(timer);
-      window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen, initialSample]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -122,6 +104,9 @@ export default function NewProjectModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[5px]"
       role="dialog"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') requestClose();
+      }}
       aria-modal="true"
       aria-labelledby="new-brief-title"
     >
@@ -196,21 +181,7 @@ export default function NewProjectModal({
               <span style={{ color: 'var(--muted)' }}>
                 Keep the original wording so Rohaa can identify unclear requirements accurately.
               </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setTitle(SAMPLE_REQUEST.title);
-                  setRequestText(SAMPLE_REQUEST.requestText);
-                  setClientName(SAMPLE_REQUEST.client.name);
-                  setClientPhone(SAMPLE_REQUEST.client.phone);
-                  setClientEmail(SAMPLE_REQUEST.client.email);
-                  setConfirmDiscard(false);
-                }}
-                className="font-medium underline underline-offset-4"
-                style={{ color: 'var(--accent)' }}
-              >
-                Try a sample
-              </button>
+
             </div>
           </div>
 
@@ -315,5 +286,4 @@ export default function NewProjectModal({
     </div>
   );
 }
-
 
