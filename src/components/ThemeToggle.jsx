@@ -4,7 +4,7 @@
   return (
     <button
       type="button"
-      role="switch"
+      data-feedback="" role="switch"
       aria-checked={isDark}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       onClick={onToggle}

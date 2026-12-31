@@ -20,13 +20,13 @@
   font-weight:600;
   gap:0;
   color:var(--accent);
-  transition:background .25s,box-shadow .25s;
+
 }
 #rohaa-top .glass-nav > button span {
   max-width:0;
   overflow:hidden;
   white-space:nowrap;
-  transition:max-width .3s,padding .3s;
+
   color:inherit !important;
 }
 #rohaa-top .glass-nav > button svg {
@@ -52,8 +52,8 @@
   border-top:1px solid #ffe2ba66;
   text-align:center;
 }
-#rohaa-top .brief-launch > span {width:100%}
-#rohaa-top .brief-launch button:not(.rohaa-stage-round):not(:disabled) {
+#rohaa-top .brief-launch .launch-button {width:100%}
+#rohaa-top .brief-launch button:not(:disabled) {
   width:100% !important;
   height:54px;
   font-size:clamp(14px,6.5cqi,20px);
@@ -81,7 +81,7 @@
   #rohaa-top .glass-nav > button {padding-inline:6px;font-size:12px}
 }
 #rohaa-top .analyses h2, #rohaa-about h2 {font:bold clamp(24px,2vw,32px) Georgia,serif}
-#rohaa-top .analyses button[aria-pressed=true] {background:var(--accent) !important;color:var(--accent-ink) !important}
+#rohaa-top .analyses button[aria-pressed=true] {color:var(--accent-ink) !important}
 #rohaa-top :is(.workspace-main,.workspace-nav) :is(h2,h3,strong,button span) {color:inherit !important}
 #rohaa-top .workspace-main :is(input,select) {background:var(--bg) !important;color:var(--ink) !important;border-color:var(--border) !important;max-width:100%}
 #rohaa-top footer {padding-inline:16px}
@@ -91,7 +91,7 @@
 }
 @media(max-width:900px){
   #rohaa-top .brief-launch {margin-top:14px;padding-top:14px}
-  #rohaa-top .brief-launch > span {max-width:290px}
+  #rohaa-top .brief-launch .launch-button {max-width:290px}
   #rohaa-top .workspace-grid {min-height:auto}
 }
 @media(max-width:700px){
@@ -111,7 +111,7 @@
 #rohaa-top .nav-tools [role=switch] span {color:var(--accent-ink) !important}
 #rohaa-top .workspace-main :is(.developer,.analyses,#rohaa-about) p {color:var(--muted) !important}
 #rohaa-top .workspace-main .developer-row p:first-child {color:var(--ink) !important}
-#rohaa-top .brief-launch > span {height:54px !important}
+#rohaa-top .brief-launch .launch-button {height:54px !important}
 @media (max-width:900px) {
   #rohaa-top .auth-story {padding-bottom:32px}
 }
@@ -130,50 +130,69 @@
 }
 #rohaa-top .project-list {
   overflow-y:auto;
-  border-top:1px solid var(--border);
   max-height:55svh;
+  padding-right:4px;
 }
 @media (min-width:901px) {
   #rohaa-top .project-list {flex:1 1 0;min-height:205px;max-height:none}
 }
 #rohaa-top .brief-card {
+  --row-bg:#67422f;
+  --row-text:#fff5df;
+  --row-muted:#f4deca;
+  --row-active:#c7edba;
+  --row-delete:#ffc1b3;
   display:flex;
   align-items:center;
-  background:transparent !important;
-  border-bottom:1px solid var(--border);
-  transition:background-color .15s;
+  background:var(--row-bg) !important;
+  color:var(--row-text) !important;
+  border:1px solid transparent !important;
+  border-radius:18px;
+
 }
+[data-theme="dark"] #rohaa-top .brief-card {
+  --row-bg:#f6efdf;
+  --row-text:#402a20;
+  --row-muted:#674d3c;
+  --row-active:#24543e;
+  --row-delete:#9d3026;
+  color-scheme:light;
+}
+#rohaa-top .brief-card + .brief-card {margin-top:10px}
 #rohaa-top .brief-card:is(:hover,:focus-within,[data-new=true]) {
-  background:color-mix(in srgb,var(--ink) 5%,transparent) !important;
+  box-shadow:inset 0 0 0 2px var(--row-active);
 }
-#rohaa-top .brief-open:focus-visible {outline-offset:-2px}
-.brief-open {
+#rohaa-top .brief-open {
   min-width:0;
   flex:1;
   display:flex;
   flex-wrap:wrap;
   align-items:center;
   gap:8px 18px;
-  padding:13px 10px;
+  padding:14px 16px;
+  border-radius:18px;
   text-align:left;
-  font-size:13px;
+  font-size:15px;
+  color:inherit !important;
+  background:transparent !important;
+  outline-offset:-4px;
 }
-.brief-details {
-  display:grid;
-  gap:3px;
-  flex:1 1 150px;
-  overflow-wrap:anywhere;
+.brief-details {display:grid;gap:3px;flex:1 1 150px;overflow-wrap:anywhere}
+.brief-details strong {font-size:18px}
+#rohaa-top .workspace-main .brief-card .brief-details span,
+#rohaa-top .brief-open time {color:var(--row-muted) !important}
+.brief-status {display:flex;align-items:center;gap:7px;font-weight:600}
+.brief-status::before {content:'';width:9px;height:9px;border-radius:50%;background:var(--row-muted)}
+.brief-status[data-status="Active"]::before {background:var(--row-active)}
+.brief-tools {display:flex;gap:4px;align-items:center;padding:0 8px}
+#rohaa-top .brief-tools button {padding:9px;color:var(--row-active) !important;font-weight:600;font-size:15px;border-radius:8px}
+.brief-tools button:hover {background:color-mix(in srgb,currentColor 12%,transparent)}
+#rohaa-top .brief-tools button:last-child {color:var(--row-delete) !important}
+#rohaa-top :is(.project-counts dt,.analyses .text-xs,.developer .text-xs) {font-size:14px}
+@media(max-width:800px) {
+  #rohaa-top .brief-card {align-items:stretch;flex-direction:column}
+  #rohaa-top .brief-open {padding-bottom:4px;flex:auto}
 }
-.brief-details strong {font-size:16px}
-#rohaa-top .workspace-main .brief-details span, .brief-open time {color:var(--muted) !important}
-.brief-status {display:flex;align-items:center;gap:6px;font-weight:600}
-.brief-status::before {content:'';width:8px;height:8px;border-radius:50%;background:var(--muted)}
-.brief-status[data-status="Active"]::before {background:var(--accent)}
-.brief-state {font-size:12px}
-.brief-tools {display:flex;gap:4px;align-items:center;padding:0 6px}
-.brief-tools button {padding:8px;color:var(--accent);font-weight:600;font-size:13px;border-radius:8px}
-.brief-tools button:hover {text-decoration:underline}
-.brief-tools button:last-child {color:var(--error)}
 #rohaa-about {
   min-height:calc(100svh - 2 * var(--gap));
   scroll-margin-top:var(--gap);
@@ -199,7 +218,7 @@
   font:italic clamp(23px,2vw,36px)/1.28 Georgia,serif;
 }
 .about-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4vw;counter-reset:step}
-.about-steps li {border-top:1px dashed var(--thread);padding-top:20px;counter-increment:step}
+.about-steps li {border-top:1px solid var(--border);padding-top:20px;counter-increment:step}
 .about-steps h3 {display:flex;align-items:center;gap:12px;font-size:clamp(17px,1.35vw,24px);font-weight:650;margin-bottom:10px}
 .about-steps h3::before {
   content:counter(step);
@@ -226,9 +245,66 @@
 @media(max-width:800px){
   .about-intro,.about-steps {grid-template-columns:1fr;gap:20px}
   #rohaa-top .workspace-footer {flex-direction:column;padding:26px}
-  .brief-card {flex-direction:column;align-items:stretch}
   .brief-details {flex-basis:100%}
-  .brief-open {padding-bottom:6px}
   .brief-tools {border:0;justify-content:flex-end;padding-bottom:9px}
   #rohaa-top .project-list {max-height:55svh}
 }
+
+#rohaa-top .launch-button {border-radius:14px;font-weight:700}
+[data-theme=dark] #rohaa-top .brief-launch .launch-button:not(:disabled) {
+  background:#90e3cb !important;color:#0e322f !important;box-shadow:0 4px #579f97,0 8px 24px #05151b42
+}
+[data-theme=dark] :is(#rohaa-auth,#rohaa-top) .auth-story {
+  background:linear-gradient(145deg,#234958,#1e3049) !important;color:#edf6ff !important
+}
+[data-theme=dark] :is(#rohaa-auth,#rohaa-top) .auth-story h1 em {color:#98ecd5 !important}
+[data-theme=dark] :is(#rohaa-auth,#rohaa-top) .auth-story p {color:#caddf1 !important}
+.project-filters {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;
+  width:min(100%,390px);padding:4px;background:var(--surface-2);border-radius:15px;isolation:isolate
+}
+.project-filters::before {
+  content:'';position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);
+  background:var(--accent);border-radius:12px;transform:translateX(calc(100% * var(--index)));z-index:-1
+}
+#rohaa-top .project-filters button {font-size:14px;font-weight:600;padding:8px 2px;border-radius:12px;color:var(--muted)}
+#rohaa-top .details-editor {
+  color:var(--ink);background:var(--surface);margin:auto;border:1px solid var(--border);
+  border-radius:24px;width:min(620px,94vw);max-height:92dvh;overflow:auto;box-shadow:0 20px 68px #080f1a47
+}
+.details-editor::backdrop {background:#0c121a70;backdrop-filter:blur(6px)}
+.details-editor form {padding:clamp(18px,3vw,32px)}
+.editor-head,.editor-actions {display:flex;align-items:center;gap:14px}
+.editor-head {padding-bottom:20px;border-bottom:1px solid var(--border)}
+.editor-head h2 {font:bold 28px Georgia,serif}
+.editor-head p {font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.editor-head button {margin-left:auto;font-size:24px;width:36px}
+.editor-avatar {
+  width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;font:bold 20px Georgia,serif;overflow:hidden;flex:none
+}
+.editor-avatar img {width:100%;height:100%;object-fit:cover}
+.editor-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;padding:22px 0}
+.editor-fields .wide {grid-column:1/-1}
+.editor-fields label {font-size:14px;font-weight:600;min-width:0}
+.editor-fields :is(input,textarea) {
+  display:block;width:100%;margin-top:6px;border:1px solid var(--border);padding:11px 13px;
+  border-radius:12px;font-size:16px;font-weight:400;line-height:1.4;background:var(--bg);color:var(--ink);resize:vertical
+}
+.editor-actions {justify-content:flex-end}
+.editor-actions button {font-size:15px;font-weight:600;padding:11px 16px;border-radius:12px}
+.editor-actions button[type=submit] {background:var(--accent);color:var(--accent-ink)}
+.editor-actions button:disabled {opacity:.5}
+@media(max-width:550px) {
+  .editor-fields {grid-template-columns:1fr}
+  #rohaa-top .project-filters button {font-size:12px;padding:7px 1px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .project-filters::before {transition:transform .32s cubic-bezier(.2,.85,.2,1)}
+  .workspace-main,.auth-panel,.report,.report-body {
+    animation:enter-page .32s cubic-bezier(.2,.8,.25,1) both
+  }
+  .project-list {animation:enter-list .23s ease-out}
+}
+@keyframes enter-page {from {opacity:0;transform:translateY(10px) scale(.994)} to {opacity:1;transform:none}}
+@keyframes enter-list {from {opacity:.3;transform:translateX(8px)} to {opacity:1;transform:none}}

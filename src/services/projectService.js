@@ -1,10 +1,16 @@
 const PROJECTS_KEY = 'rohaa-projects-v1';
 
+export function restoreProjects(parsed) {
+  return Array.isArray(parsed) ? parsed.map(project =>
+    project.analysisState === 'Analysing'
+      ? { ...project, analysisState: 'Failed', analysisError: 'Analysis was interrupted. Please retry.' }
+      : project
+  ) : [];
+}
+
 export function loadProjects() {
   try {
-    const raw = localStorage.getItem(PROJECTS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    return restoreProjects(JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]'));
   } catch {
     return [];
   }

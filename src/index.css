@@ -233,84 +233,52 @@ h1 ~ p:first-of-type,
   margin-left: 0 !important;
   transform: none !important;
 }
-/* Delayed button-to-tick animation */
-button.rohaa-stage-round {
-  position: relative !important;
-  width: 44px !important;
-  min-width: 44px !important;
-  height: 44px !important;
-  padding: 0 !important;
-  border-radius: 999px !important;
-  color: transparent !important;
-  background-color: #214B3B !important;
-  border-color: #DCE3D0 !important;
-  overflow: hidden !important;
-  pointer-events: none !important;
-  transition:
-    width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-    min-width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-    height 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-    padding 0.28s ease,
-    border-radius 0.28s ease,
-    color 0.12s ease !important;
+/* Feedback is composited separately so controls keep their layout and focus. */
+:is(#rohaa-top,#rohaa-auth) button {
+  text-decoration:none !important;
+  transition:none;
 }
+@media (prefers-reduced-motion:no-preference) {
+  :is(#rohaa-top,#rohaa-auth) button[data-feedback]:enabled:hover {filter:brightness(1.06)}
 
-button.rohaa-stage-round > * {
-  opacity: 0 !important;
-  transition: opacity 0.12s ease !important;
 }
-
-button.rohaa-stage-load::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 20px;
-  height: 20px;
-  margin-left: -10px;
-  margin-top: -10px;
-  border-radius: 999px;
-  border: 2.5px solid #DCE3D0;
-  border-top-color: #FFFCF7;
-  animation: rohaaSpinner 0.55s linear infinite;
+.rohaa-feedback {
+  position:fixed;
+  pointer-events:none;
+  z-index:9999;
+  display:grid;
+  place-items:center;
+  background:#24543e;
+  border-radius:50%;
+  box-shadow:0 3px 10px #15291e33;
+  animation:feedback-pop .58s ease-out both;
 }
-
-button.rohaa-stage-round::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 7px;
-  height: 14px;
-  border-right: 3px solid #FFFCF7;
-  border-bottom: 3px solid #FFFCF7;
-  opacity: 0;
-  transform: translate(-50%, -58%) rotate(42deg) scale(0.2);
+.rohaa-feedback::before,.rohaa-feedback::after {
+  content:'';
+  position:absolute;
+  width:46%;height:46%;
+  border:2px solid #fff8e9;
 }
-
-button.rohaa-stage-tick::after {
-  animation: rohaaRoundTickPop 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+.rohaa-feedback::before {
+  border-radius:50%;border-left-color:transparent;
+  animation:feedback-spin .32s linear forwards;
 }
-
-@keyframes rohaaSpinner {
-  to {
-    transform: rotate(360deg);
-  }
+.rohaa-feedback::after {
+  width:22%;height:42%;border-width:0 2px 2px 0;
+  animation:feedback-check .16s .3s ease-out both;
 }
-
-@keyframes rohaaRoundTickPop {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -58%) rotate(42deg) scale(0.2);
-  }
-  70% {
-    opacity: 1;
-    transform: translate(-50%, -58%) rotate(42deg) scale(1.12);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -58%) rotate(42deg) scale(1);
-  }
+@keyframes feedback-pop {
+  0%,100% {opacity:0;transform:scale(.6)}
+  20%,78% {opacity:1;transform:scale(1)}
+}
+@keyframes feedback-spin {
+  0% {transform:rotate(0deg)}
+  90% {opacity:1}
+  100% {transform:rotate(360deg);opacity:0}
+}
+@keyframes feedback-check {
+  from {opacity:0;transform:translateY(-9%) rotate(45deg) scale(.3)}
+  to {opacity:1;transform:translateY(-9%) rotate(45deg) scale(1)}
 }
 /* Auth page 30-70 layout */
 [data-rohaa-auth-row="1"] {
@@ -670,238 +638,7 @@ button {
   max-height: calc(100vh - 76px) !important;
   overflow: hidden !important;
 }
-/* Rohaa Pure Black White Emerald Dark Mode */
-:root[data-theme="dark"],
-html.dark,
-body.dark,
-[data-theme="dark"] {
-  --bg: #000000 !important;
-  --bg-elevated: #050807 !important;
-  --surface: #050807 !important;
-  --surface-2: #08120F !important;
-  --surface-hover: #0E261E !important;
-  --border: #1A2B25 !important;
-  --emerald: #20B486 !important;
-  --accent: #20B486 !important;
-  --accent-warm: #20B486 !important;
-  --terracotta: #20B486 !important;
-  --orange: #20B486 !important;
-  --amber: #20B486 !important;
-  --text: #C9D3CE !important;
-  --text-main: #D4DDD9 !important;
-  --text-muted: #9BA8A2 !important;
-  --text-sub: #9BA8A2 !important;
-}
-
-html.dark,
-html.dark body,
-body.dark,
-[data-theme="dark"],
-[data-theme="dark"] body {
-  background-color: #000000 !important;
-  color: #C9D3CE !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) :is(main, aside, header, nav, section, article) {
-  background-color: #000000 !important;
-  color: #C9D3CE !important;
-  border-color: #1A2B25 !important;
-  box-shadow: none !important;
-}
-
-/* Soft off-white headings and calm body text (easier on the eyes against #000000) */
-:is(html.dark, body.dark, [data-theme="dark"]) :is(h1, h2, h3, h4, h5, h6, strong) {
-  color: #D4DDD9 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) :is(p, span, a, li, label, small, em, td, th) {
-  color: #9BA8A2 !important;
-}
-
-/* Force any leftover orange / terracotta / amber inline styles to emerald */
-:is(html.dark, body.dark, [data-theme="dark"]) :is(
-  [style*="B9653E" i],
-  [style*="D49B38" i],
-  [style*="C45A47" i],
-  [style*="C2410C" i],
-  [style*="EA580C" i],
-  [style*="F97316" i],
-  [style*="D97706" i],
-  [style*="orange" i],
-  [style*="amber" i],
-  [style*="terracotta" i]
-) {
-  color: #20B486 !important;
-  border-color: #20B486 !important;
-}
-
-/* Emerald highlight (#20B486) on active tab, primary buttons, and hovered/selected rows */
-:is(html.dark, body.dark, [data-theme="dark"]) :is(header, nav) :is(a, button):is([aria-current="page"], .active) {
-  color: #20B486 !important;
-  border-bottom: 2px solid #20B486 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) :is(button[class*="primary"], a[class*="primary"], button[type="submit"]) {
-  background-color: #20B486 !important;
-  color: #04110C !important;
-  border: 1px solid #20B486 !important;
-  font-weight: 600 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) :is([class*="project-item"], [class*="analysis-item"], [class*="brief-item"]):is(:hover, .active, [aria-selected="true"]) {
-  background-color: #0E261E !important;
-  border: 1px solid #20B486 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) :is(input, select, textarea) {
-  background-color: #000000 !important;
-  color: #C9D3CE !important;
-  border: 1px solid #1A2B25 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) :is(input, select, textarea):focus {
-  border-color: #20B486 !important;
-  outline: none !important;
-}
-
-/* Dark mode Sign in card fix */
-:is(html.dark, body.dark, [data-theme="dark"]) [data-rohaa-auth-right="1"] {
-  background-color: #000000 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) [data-rohaa-auth-right="1"] > * {
-  background-color: #070D0B !important;
-  border: 1px solid #1A2B25 !important;
-  color: #C9D3CE !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) [data-rohaa-auth-right="1"] :is(h1, h2, h3, h4, .rohaa-welcome-center) {
-  color: #D4DDD9 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) [data-rohaa-auth-right="1"] :is(p, label, .rohaa-pwd-label) {
-  color: #9BA8A2 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) .rohaa-auth-tabs-gap {
-  background-color: #040807 !important;
-  border: 1px solid #1A2B25 !important;
-  border-radius: 10px !important;
-  padding: 4px !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) .rohaa-auth-tabs-gap button {
-  background-color: transparent !important;
-  color: #9BA8A2 !important;
-  border: 1px solid transparent !important;
-  border-radius: 7px !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) .rohaa-auth-tabs-gap button:is([aria-selected="true"], [aria-pressed="true"], .active) {
-  background-color: #0E261E !important;
-  color: #D4DDD9 !important;
-  border-color: #20B486 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) .rohaa-signin-id-wrap input,
-:is(html.dark, body.dark, [data-theme="dark"]) [data-rohaa-auth-right="1"] input {
-  background-color: #040807 !important;
-  color: #D4DDD9 !important;
-  border: 1px solid #1A2B25 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) .rohaa-signin-id-wrap input::placeholder,
-:is(html.dark, body.dark, [data-theme="dark"]) [data-rohaa-auth-right="1"] input::placeholder {
-  color: #62726B !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) .rohaa-signin-submit-pos,
-:is(html.dark, body.dark, [data-theme="dark"]) .rohaa-signin-submit-pos * {
-  background-color: #20B486 !important;
-  color: #04110C !important;
-  font-weight: 600 !important;
-}
-
-/* Soft layered dark emerald depth */
-:root[data-theme="dark"],
-html.dark,
-body.dark,
-[data-theme="dark"] {
-  --bg: #181F1D !important;
-  --bg-elevated: #222C29 !important;
-  --surface: #222C29 !important;
-  --surface-2: #1D2623 !important;
-  --border: #33423D !important;
-  --emerald: #1F6B54 !important;
-  --accent: #1F6B54 !important;
-  --text: #B8C2BD !important;
-  --text-main: #C4CECA !important;
-  --text-muted: #98A6A0 !important;
-  --text-sub: #98A6A0 !important;
-}
-
-html.dark,
-html.dark body,
-body.dark,
-[data-theme="dark"],
-[data-theme="dark"] body,
-:is(html.dark, body.dark, [data-theme="dark"]) :is(main, aside) {
-  background-color: #181F1D !important;
-  color: #B8C2BD !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) :is(header, nav) {
-  background-color: #1B2320 !important;
-  border-bottom: 1px solid #2E3C37 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) [data-rohaa-auth-left="1"] {
-  background-color: #1D2623 !important;
-  border-right: 1px solid #2E3C37 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) [data-rohaa-auth-left="1"] h1 {
-  font-weight: 600 !important;
-  line-height: 1.15 !important;
-  letter-spacing: -0.01em !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) [data-rohaa-auth-right="1"] {
-  background-color: #181F1D !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) [data-rohaa-auth-right="1"] > *,
-:is(html.dark, body.dark, [data-theme="dark"]) :is(section, article) {
-  background-color: #222C29 !important;
-  border: 1px solid #33423D !important;
-}
-
-/* Replace glowing neon-mint buttons with calm matte forest-emerald */
-:is(html.dark, body.dark, [data-theme="dark"]) :is(
-  button[class*="primary"],
-  a[class*="primary"],
-  button[type="submit"],
-  .rohaa-signin-submit-pos
-),
-:is(html.dark, body.dark, [data-theme="dark"]) .rohaa-signin-submit-pos * {
-  background-color: #1F6B54 !important;
-  color: #D5E2DC !important;
-  border: 1px solid #2B8267 !important;
-  font-weight: 500 !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) .rohaa-signin-id-wrap input,
-:is(html.dark, body.dark, [data-theme="dark"]) [data-rohaa-auth-right="1"] input,
-:is(html.dark, body.dark, [data-theme="dark"]) :is(input, select, textarea) {
-  background-color: #1A221F !important;
-  color: #C4CECA !important;
-  border: 1px solid #33423D !important;
-}
-
-:is(html.dark, body.dark, [data-theme="dark"]) input::placeholder,
-:is(html.dark, body.dark, [data-theme="dark"]) textarea::placeholder {
-  color: #7D8C86 !important;
-}
+[data-theme="dark"] body {background:#101822}
 /* Single vertical scrollable box for all 3 report features */
 .rohaa-single-report-box {
   display: flex !important;

@@ -1,91 +1,76 @@
-import { API_BASE_URL, apiRequest } from './apiConfig';
+import { apiRequest } from './apiConfig';
 
-const SESSION_KEY = 'rohaa-session-user';
+const guestKey = 'rohaa-session-user';
 
-export function getSavedSession() {
+function auth(path, method = 'GET', body) {
+  return apiRequest('/api/auth/' + path, {
+    method,
+    headers: { 'X-Rohaa': '1' },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+}
+
+function guestProfile() {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? JSON.parse(raw) : null;
+    const value = JSON.parse(localStorage.getItem(guestKey));
+    return value?.isGuest === true ? { ...value, id: 'guest' } : null;
   } catch {
     return null;
   }
 }
 
-export function saveSessionProfile(profile) {
-  if (!profile) {
-    localStorage.removeItem(SESSION_KEY);
-    return null;
-  }
-  const safeProfile = {
-    id: profile.id || 'user-' + Date.now(),
-    isGuest: Boolean(profile.isGuest),
-    fullName: profile.fullName || '',
-    username: profile.username || '',
-    email: profile.email || '',
-    avatarUrl: profile.avatarUrl || '',
-    role: profile.role || '',
-    experience: profile.experience || '',
-    skills: Array.isArray(profile.skills) ? profile.skills : [],
-    preference: profile.preference || '',
-    bio: profile.bio || '',
-  };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(safeProfile));
-  return safeProfile;
+export async function getSavedSession() {
+  const guest = guestProfile();
+  if (guest) return {user:guest};
+  const session = await auth('session');
+  return session.user ? session : null;
 }
 
-export function clearSession() {
-  localStorage.removeItem(SESSION_KEY);
+export async function saveSessionProfile(user, patch) {
+  if (user.isGuest) {
+    const updated = {...user, ...patch};
+    localStorage.setItem(guestKey, JSON.stringify(updated));
+    return updated;
+  }
+  const result = await auth('profile', 'PATCH', {...patch, accountId:user.id});
+  return result.user;
+}
+
+export async function clearSession(user) {
+  if (!user.isGuest) await auth('logout', 'POST', {});
+  localStorage.removeItem(guestKey);
 }
 
 export function startGuestSession() {
-  return saveSessionProfile({
-    id: 'guest',
-    isGuest: true,
-    fullName: 'Guest Workspace',
-    username: 'guest',
-    role: 'Guest reviewer',
-    skills: [],
-  });
+  const user = {
+    id:'guest', isGuest:true, fullName:'Guest Workspace', username:'guest',
+    role:'Guest reviewer', skills:[],
+  };
+  localStorage.setItem(guestKey, JSON.stringify(user));
+  return { user };
 }
 
 export async function checkUsernameAvailability(username) {
-  const clean = (username || '').trim().toLowerCase();
-  if (clean.length < 3) {
-    return { available: false, reason: 'Use at least 3 characters.' };
-  }
-  if (!API_BASE_URL) {
-    return null;
-  }
-  return apiRequest('/api/auth/username?u=' + encodeURIComponent(clean));
+  const clean = username.trim().toLowerCase();
+  if (clean.length < 3) return {available:false,reason:'Use at least 3 characters.'};
+  return auth('username?u=' + encodeURIComponent(clean));
 }
 
 export async function signInUser({ username, password }) {
-  if (!username?.trim() || !password) {
-    throw new Error('Enter both your username and password.');
-  }
-  if (!API_BASE_URL) {
-    throw new Error(
-      'Account sign-in needs the backend server. Use Continue as guest to explore the workspace.'
-    );
-  }
-  const data = await apiRequest('/api/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ username: username.trim(), password }),
-  });
-  return saveSessionProfile(data.user || data);
+  if (!username?.trim() || !password) throw new Error('Enter your username and password.');
+  const session = await auth('login','POST',{ username:username.trim(), password });
+  localStorage.removeItem(guestKey);
+  return session;
 }
 
 export async function registerUser(payload) {
-  if (!API_BASE_URL) {
-    throw new Error(
-      'Account creation needs the backend server. Use Continue as guest to explore the workspace.'
-    );
-  }
-  const safeBody = { ...payload };
-  delete safeBody.confirmPassword;
-  const data = await apiRequest('/api/auth/register', {
-    method: 'POST',
-    body: JSON.stringify(safeBody),
-  });
-  return saveSessionProfile(data.user || data);
+  const body = {...payload};
+  delete body.confirmPassword;
+  const session = await auth('register','POST',body);
+  localStorage.removeItem(guestKey);
+  return session;
+}
+
+export function persistWorkspace(accountId, projects, revision) {
+  return auth('projects','PUT',{accountId,projects,revision});
 }

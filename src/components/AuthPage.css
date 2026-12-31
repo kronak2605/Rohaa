@@ -26,17 +26,17 @@
 }
 [data-theme="dark"] :is(#rohaa-auth, #rohaa-top) {
   color-scheme: dark;
-  --bg: #1b1613;
-  --surface: #2b221e;
-  --surface-2: #3a2e27;
-  --story: #4d3326;
-  --ink: #fff3db;
-  --muted: #d2bea7;
-  --thread: #c29672;
-  --border: #655142;
-  --forest: #a5d4ae;
-  --accent: #a5d4ae;
-  --accent-ink: #153626;
+  --bg: #101822;
+  --surface: #192534;
+  --surface-2: #243649;
+  --story: #203d4a;
+  --ink: #f2f6fa;
+  --muted: #b6c8d7;
+  --thread: #81b8c5;
+  --border: #3b5267;
+  --forest: #87dcca;
+  --accent: #8fe3ca;
+  --accent-ink: #10332f;
   --error: #ffa89a;
 }
 :is(#rohaa-auth, #rohaa-top) .stitched {
@@ -46,22 +46,6 @@
   background: var(--surface) !important;
   color: var(--ink) !important;
   box-shadow: 0 4px 0 #502b1315, 0 10px 20px -6px #42200d36 !important;
-}
-:is(#rohaa-auth, #rohaa-top) .stitched::after {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  /* Rounded diagonal thread, reversed on the two upright seams. */
-  --across: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M4 6L10 2' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
-  --down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='14'%3E%3Cpath d='M2 4L6 10' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
-  background: var(--thread);
-  mask:
-    var(--across) top / 14px 8px round no-repeat,
-    var(--across) bottom / 14px 8px round no-repeat,
-    var(--down) left / 8px 14px no-repeat round,
-    var(--down) right / 8px 14px no-repeat round;
-  border-radius: 13px;
-  pointer-events: none;
 }
 :is(#rohaa-auth, #rohaa-top) .auth-nav {
   display: flex;
@@ -173,3 +157,23 @@
   #rohaa-auth[data-mode="signup"] .auth-story { padding-block: 22px; }
   #rohaa-auth[data-mode="signup"] .auth-story svg { width: 100px; }
 }
+
+
+.skill-picker {min-width:0;font-size:14px}
+.skill-picker > label {display:block;font-weight:600;margin-bottom:5px}
+.skill-input {display:flex;gap:8px}
+.skill-input input {flex:1;min-width:0;padding:10px 13px;border:1px solid var(--border);border-radius:12px;font-size:15px}
+#rohaa-top .editor-fields .skill-input input {width:auto;margin:0}
+.skill-input button {border-radius:12px;background:var(--accent);color:var(--accent-ink);padding:0 16px;font-weight:600}
+.skill-input button:disabled {opacity:.55;cursor:default}
+.skill-selected,.skill-suggestions {display:flex;flex-wrap:wrap;gap:6px}
+.skill-selected:not(:empty),.skill-suggestions,.skill-hint {margin-top:9px}
+.skill-picker :is(.skill-selected,.skill-suggestions) button {
+  padding:5px 9px;border-radius:9px;font-size:13px;line-height:1.35;
+  border:1px solid var(--border);max-width:100%;overflow-wrap:anywhere;color:var(--muted)
+}
+.skill-picker .skill-selected button {
+  background:var(--surface-2);color:var(--accent);border-color:var(--accent);font-weight:600
+}
+.skill-picker .skill-suggestions button:hover {border-color:var(--accent);color:var(--accent)}
+.skill-hint {color:var(--muted);font-size:13px}

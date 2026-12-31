@@ -14,6 +14,7 @@ export default function NewProjectModal({
   const [error, setError] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
+  const dialogRef = useRef(null);
   const titleInputRef = useRef(null);
 
   useEffect(() => {
@@ -21,13 +22,13 @@ export default function NewProjectModal({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const timer = window.setTimeout(() => {
-      titleInputRef.current?.focus();
-    }, 40);
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    titleInputRef.current?.focus();
 
     return () => {
+      dialog.close();
       document.body.style.overflow = prevOverflow;
-      window.clearTimeout(timer);
     };
   }, [isOpen]);
 
@@ -39,6 +40,11 @@ export default function NewProjectModal({
 
   const validEmail =
     !clientEmail.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail.trim());
+  const requestError = requestText.length > 10000
+    ? 'Remove ' + (requestText.length - 10000) + (requestText.length === 10001 ? ' character' : ' characters') + ' before analysing.'
+    : requestText && requestText.trim().length < 5
+      ? 'Enter at least 5 characters.'
+      : '';
   const canSubmit =
     title.trim().length > 0 &&
     title.trim().length <= 100 &&
@@ -101,26 +107,23 @@ export default function NewProjectModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[5px]"
-      role="dialog"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') requestClose();
+    <dialog
+      ref={dialogRef}
+      onCancel={(event) => {
+        event.preventDefault();
+        requestClose();
       }}
-      aria-modal="true"
       aria-labelledby="new-brief-title"
+      className="m-auto w-[min(740px,96vw)] max-h-[96dvh] overflow-y-auto rounded-[26px] bg-transparent shadow-2xl backdrop:bg-black/35 backdrop:backdrop-blur-[5px]"
     >
-      <div
-        className="w-full max-w-[640px] rounded-2xl border p-6 shadow-xl md:p-8"
-        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--ink)' }}
-      >
+      <div className="stitched p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="new-brief-title" className="text-xl font-bold tracking-tight">
+            <h2 id="new-brief-title" className="font-serif text-3xl font-bold tracking-tight">
               New project brief
             </h2>
             <p className="mt-1 text-sm" style={{ color: 'var(--muted)' }}>
-              Paste your client&apos;s original request. Rohaa will help you identify what is clear and what still needs an answer.
+              Paste the original message to see what’s confirmed and what to ask next.
             </p>
           </div>
           <button
@@ -134,7 +137,7 @@ export default function NewProjectModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           <div>
             <label htmlFor="brief-title" className="mb-1.5 block text-xs font-medium">
               Project title
@@ -165,8 +168,9 @@ export default function NewProjectModal({
             </div>
             <textarea
               id="brief-request"
-              rows={5}
-              maxLength={10000}
+              rows={4}
+              aria-invalid={Boolean(requestError)}
+              aria-describedby="request-hint"
               required
               value={requestText}
               onChange={(e) => {
@@ -177,63 +181,41 @@ export default function NewProjectModal({
               className="w-full rounded-xl border p-3.5 text-sm leading-relaxed outline-none"
               style={inputStyle}
             />
-            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span style={{ color: 'var(--muted)' }}>
-                Keep the original wording so Rohaa can identify unclear requirements accurately.
+            <div id="request-hint" aria-live="polite" className="mt-1 text-xs">
+              <span style={{ color: requestError ? 'var(--error)' : 'var(--muted)' }}>
+                {requestError || 'Only the request text is sent for analysis.'}
               </span>
 
             </div>
           </div>
 
-          <div>
-            <label htmlFor="brief-client-name" className="mb-1.5 block text-xs font-medium">
-              Client name (optional)
-            </label>
-            <input
-              id="brief-client-name"
-              type="text"
-              value={clientName}
-              onChange={(e) => setClientName(e.target.value)}
-              placeholder="Client or company name"
-              className="w-full rounded-xl border px-3.5 py-2 text-sm outline-none"
-              style={inputStyle}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="brief-client-phone" className="mb-1.5 block text-xs font-medium">
-                Phone number (optional)
+          <fieldset className="grid min-w-0 gap-3 border-t pt-3 sm:grid-cols-3" style={{ borderColor: 'var(--border)' }}>
+            <legend className="pr-3 text-sm font-semibold">Client details (optional)</legend>
+            {[
+              ['name', 'Name', 'text', 'Client or company', clientName, setClientName],
+              ['phone', 'Phone', 'tel', '+91 98765 43210', clientPhone, setClientPhone],
+              ['email', 'Email', 'email', 'name@company.com', clientEmail, setClientEmail],
+            ].map(([key, label, type, placeholder, value, update]) => (
+              <label key={key} className="min-w-0 text-xs font-medium">
+                {label}
+                <input
+                  id={'brief-client-' + key}
+                  type={type}
+                  value={value}
+                  onChange={(e) => update(e.target.value)}
+                  placeholder={placeholder}
+                  aria-invalid={key === 'email' && !validEmail}
+                  className="mt-1.5 block w-full rounded-xl border px-3 py-2.5 text-sm font-normal"
+                  style={inputStyle}
+                />
               </label>
-              <input
-                id="brief-client-phone"
-                type="tel"
-                value={clientPhone}
-                onChange={(e) => setClientPhone(e.target.value)}
-                placeholder="+91 98201 44510"
-                className="w-full rounded-xl border px-3.5 py-2 text-sm outline-none"
-                style={inputStyle}
-              />
-            </div>
-            <div>
-              <label htmlFor="brief-client-email" className="mb-1.5 block text-xs font-medium">
-                Email address (optional)
-              </label>
-              <input
-                id="brief-client-email"
-                type="email"
-                value={clientEmail}
-                onChange={(e) => setClientEmail(e.target.value)}
-                placeholder="client@company.com"
-                className="w-full rounded-xl border px-3.5 py-2 text-sm outline-none"
-                style={inputStyle}
-              />
-            </div>
-          </div>
-
-          <p className="text-xs" style={{ color: 'var(--muted)' }}>
-            Contact details stay stored only for project organisation and are not sent to the AI model.
-          </p>
+            ))}
+          </fieldset>
+          {!validEmail && (
+            <p className="text-xs" style={{ color: 'var(--error)' }} role="alert">
+              Enter a valid email address or leave it blank.
+            </p>
+          )}
 
           {error && (
             <p className="text-xs font-medium" style={{ color: 'var(--error)' }} role="alert">
@@ -246,9 +228,9 @@ export default function NewProjectModal({
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs"
               style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}
             >
-              <span>Keep your draft for later, or discard it?</span>
+              <span>Keep this draft until you leave the workspace?</span>
               <div className="flex gap-3">
-                <button type="button" onClick={onClose} className="font-semibold underline">
+                <button type="button" onClick={() => { setConfirmDiscard(false); onClose(); }} className="font-semibold underline">
                   Keep draft
                 </button>
                 <button
@@ -263,14 +245,14 @@ export default function NewProjectModal({
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
             <button
               type="button"
               onClick={requestClose}
               className="rounded-xl border px-4 py-2.5 text-sm font-medium"
               style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
             >
-                            Cancel
+              Cancel
             </button>
 
             <AnimatedActionButton
@@ -283,7 +265,7 @@ export default function NewProjectModal({
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   );
 }
 

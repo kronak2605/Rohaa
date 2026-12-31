@@ -1,25 +1,28 @@
+import AnalysisProgress from './components/AnalysisProgress';
 import BriefStory from './components/BriefStory';
 import './workspace.css';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import RohaaLogo from './components/RohaaLogo';
 import ThemeToggle from './components/ThemeToggle';
-import AnimatedActionButton from './components/AnimatedActionButton';
+import DetailsEditor from './components/DetailsEditor';
+import { animatePress } from './briefTickDelay';
 import AuthPage from './components/AuthPage';
 import NewProjectModal from './components/NewProjectModal';
 import ProjectAnalysisPage from './components/ProjectAnalysisPage';
 import {
   clearSession,
+  persistWorkspace,
   getSavedSession,
   saveSessionProfile,
 } from './services/authService';
 import {
   createProjectRecord,
   loadProjects,
+  restoreProjects,
   saveProjects,
 } from './services/projectService';
 import {
   analyzeRequestText,
-  submitClarification,
 } from './services/analysisService';
 
 function getGreeting(session) {
@@ -57,8 +60,38 @@ export default function App() {
   const [theme, setTheme] = useState(
     () => localStorage.getItem('rohaa-theme') || 'light'
   );
-  const [session, setSession] = useState(() => getSavedSession());
-  const [projects, setProjects] = useState(() => loadProjects());
+  const [account, setAccount] = useState(undefined);
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('rohaa-theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    let active = true;
+    getSavedSession().catch(() => null).then(saved => {
+      if (active) setAccount(saved);
+    });
+    return () => { active = false; };
+  }, []);
+
+  if (account === undefined) return <div role="status" className="p-6">Opening Rohaa…</div>;
+  if (!account) {
+    return <AuthPage theme={theme}
+      onToggleTheme={() => setTheme(t => t === 'light' ? 'dark' : 'light')}
+      onAuthenticated={setAccount} />;
+  }
+  return <Workspace key={account.user.id} account={account} theme={theme} setTheme={setTheme}
+    onSignOut={() => setAccount(null)} />;
+}
+
+function Workspace({ account, theme, setTheme, onSignOut }) {
+  const [session, setSession] = useState(account.user);
+  const [projects, setProjects] = useState(() => session.isGuest
+    ? loadProjects() : restoreProjects(account.projects));
+  const revision = useRef(account.revision);
+  const lastProjects = useRef(projects);
+  const writes = useRef(Promise.resolve());
+  const [saveError, setSaveError] = useState('');
   const [selectedProjectId, setSelectedProjectId] = useState(null);
 
   const [filter, setFilter] = useState('All');
@@ -68,24 +101,48 @@ export default function App() {
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
-  const [editName, setEditName] = useState('');
-  const [editRole, setEditRole] = useState('');
-  const [editBio, setEditBio] = useState('');
-
+  const [editProjectId, setEditProjectId] = useState(null);
+  const editingProject = projects.find(p => p.id === editProjectId);
+  const launching = useRef(false);
   const [modalOpen, setModalOpen] = useState(false);
   const listRef = useRef(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [deleteTitle, setDeleteTitle] = useState('');
+  const deleteProject = projects.find(p => p.id === confirmDeleteId);
   const [highlightId, setHighlightId] = useState(null);
   const [toast, setToast] = useState('');
+  const toastTimer = useRef(null);
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  const saveWorkspace = useCallback((items) => {
+    const write = writes.current.catch(() => {}).then(async () => {
+      if (session.isGuest) {
+        saveProjects(items);
+      } else {
+        const saved = await persistWorkspace(session.id, items, revision.current);
+        revision.current = saved.revision;
+      }
+    });
+    writes.current = write;
+    write.then(() => setSaveError(''), error => setSaveError(error.message || 'Could not save projects.'));
+  }, [session.id, session.isGuest]);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('rohaa-theme', theme);
-  }, [theme]);
+    if (lastProjects.current === projects) return;
+    lastProjects.current = projects;
+    saveWorkspace(projects);
+  }, [projects, saveWorkspace]);
 
-  useEffect(() => {
-    saveProjects(projects);
-  }, [projects]);
+  async function signOut() {
+    try {
+      // Server logout must remain available after a rejected save.
+      await writes.current.catch(() => {});
+      await clearSession(session);
+      onSignOut();
+    } catch (error) {
+      showToast(error.message || 'Sign out failed. Please retry.');
+    }
+  }
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -101,7 +158,8 @@ export default function App() {
 
   function showToast(msg) {
     setToast(msg);
-    window.setTimeout(() => setToast(''), 3400);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), 3400);
   }
   function updateProject(id, patch) {
     setProjects((prev) =>
@@ -113,20 +171,31 @@ export default function App() {
     );
   }
 
+  const pending = useRef(new Set());
+
   async function runAnalysis(project) {
+    if (pending.current.has(project.id)) return;
+    pending.current.add(project.id);
+    updateProject(project.id, { analysisState: 'Analysing', analysisStartedAt: Date.now(), analysisError: '' });
     try {
-      const result = await analyzeRequestText(project.requestText);
+      const result = await analyzeRequestText(
+        project.requestText, (project.clarifications || []).map(entry => entry.text), project.analysis, project.analysedReplies
+      );
       updateProject(project.id, {
         analysis: result,
+        analysedReplies: project.clarifications?.length || 0,
         analysisState: 'Ready',
         analysisError: '',
       });
-      showToast('Your project brief is ready.');
+      showToast(project.analysis ? 'Brief updated' : 'Your project brief is ready');
     } catch (err) {
+      showToast('Analysis paused. Open the project to retry.');
       updateProject(project.id, {
         analysisState: 'Failed',
         analysisError: err.message || 'Backend analysis service unavailable.',
       });
+    } finally {
+      pending.current.delete(project.id);
     }
   }
 
@@ -138,40 +207,22 @@ export default function App() {
     setSortBy('oldest');
     setModalOpen(false);
     setHighlightId(record.id);
-    window.setTimeout(() => setHighlightId(null), 2200);
-    showToast('Project created. Your analysis is in progress.');
+    window.setTimeout(() => setHighlightId(id => id === record.id ? null : id), 2200);
+    showToast('Project created · Analysing your request…');
     runAnalysis(record);
     return true;
   }
 
-  async function handleClarification(projectId, answerText) {
-    const target = projects.find((p) => p.id === projectId);
-    if (!target) return false;
-    try {
-      const updated = await submitClarification({
-        projectId,
-        answerText,
-        requestText: target.requestText,
-      });
-      updateProject(projectId, {
-        analysis: updated,
-        analysisState: 'Ready',
-        clarifications: [
-          ...(target.clarifications || []),
-          { text: answerText, at: new Date().toISOString() },
-        ],
-      });
-      return true;
-    } catch (err) {
-      updateProject(projectId, {
-        clarifications: [
-          ...(target.clarifications || []),
-          { text: answerText, at: new Date().toISOString() },
-        ],
-      });
-      showToast(err.message || 'Saved reply locally.');
-      return true;
-    }
+  function handleClarification(projectId, answerText) {
+    const target = projects.find(p => p.id === projectId);
+    if (!target || pending.current.has(projectId) || !answerText.trim()) return false;
+    const clarifications = [
+      ...(target.clarifications || []),
+      { text: answerText, at: new Date().toISOString() },
+    ];
+    updateProject(projectId, { clarifications });
+    runAnalysis({ ...target, clarifications });
+    return true;
   }
 
   const activeCount = projects.filter((p) => p.status === 'Active').length;
@@ -181,6 +232,7 @@ export default function App() {
     const list = listRef.current;
     if (list && highlightId) {
       list.scrollTo({ top: list.scrollHeight, behavior: 'instant' });
+      list.querySelector('[data-new=true]')?.scrollIntoView({ block: 'nearest' });
     }
   }, [highlightId]);
 
@@ -201,16 +253,6 @@ export default function App() {
       return b.updatedAt.localeCompare(a.updatedAt);
     });
   }, [projects, filter, search, sortBy]);
-
-  if (!session) {
-    return (
-      <AuthPage
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-        onAuthenticated={(nextSession) => setSession(nextSession)}
-      />
-    );
-  }
 
   const cardStyle = {
     backgroundColor: 'var(--surface)',
@@ -274,7 +316,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setProfileOpen((v) => !v)}
-                aria-label="Account menu"
+                data-feedback="" aria-expanded={profileOpen} aria-label="Account menu"
                 className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border text-xs font-bold"
                 style={{
                   backgroundColor: 'var(--surface-2)',
@@ -312,22 +354,15 @@ export default function App() {
                     type="button"
                     onClick={() => {
                       setProfileOpen(false);
-                      setEditName(session.fullName || '');
-                      setEditRole(session.role || '');
-                      setEditBio(session.bio || '');
                       setEditProfileOpen(true);
                     }}
                     className="mt-1 w-full rounded-xl px-3 py-2 text-left text-xs font-medium"
                   >
-                    My profile
+                    Edit profile
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      clearSession();
-                      setProfileOpen(false);
-                      setSession(null);
-                    }}
+                    onClick={signOut}
                     className="w-full rounded-xl px-3 py-2 text-left text-xs font-semibold"
                     style={{ color: 'var(--error)' }}
                   >
@@ -340,10 +375,15 @@ export default function App() {
         </div>
       </header>
 
+      {saveError && <div role="alert" className="refresh-note report-line">
+        <span>Changes not saved. {saveError}</span>
+        <button onClick={() => saveWorkspace(projects)}>Retry save</button>
+      </div>}
+
       {toast && (
         <div
           role="status"
-          className="fixed right-6 bottom-6 z-40 rounded-xl border px-4 py-3 text-xs font-semibold shadow-md"
+          className="workspace-toast fixed right-6 bottom-6 z-40 rounded-xl border px-4 py-3 text-sm font-semibold shadow-md"
           style={cardStyle}
         >
           {toast}
@@ -356,13 +396,7 @@ export default function App() {
           onBack={() => setSelectedProjectId(null)}
           onUpdateProject={updateProject}
           onRecordClarification={handleClarification}
-          onRetryAnalysis={(id) => {
-            const target = projects.find((p) => p.id === id);
-            if (target) {
-              updateProject(id, { analysisState: 'Analysing', analysisError: '' });
-              runAnalysis(target);
-            }
-          }}
+          onRetryAnalysis={() => runAnalysis(selectedProject)}
         />
       ) : (
         <main className="workspace-main">
@@ -370,16 +404,16 @@ export default function App() {
             <section className="auth-story stitched">
               <BriefStory />
               <div className="brief-launch">
-              <AnimatedActionButton
-                duration={300}
-                successHold={220}
-                onClick={() => {
-                  setModalOpen(true);
-                  return true;
-                }}
-              >
-                + New project brief
-              </AnimatedActionButton>
+                <button type="button" className="launch-button" onClick={async event => {
+                  if (launching.current) return;
+                  launching.current = true;
+                  const button = event.currentTarget;
+                  await animatePress(button);
+                  launching.current = false;
+                  if (button.isConnected) setModalOpen(true);
+                }}>
+                  + New project brief
+                </button>
               </div>
             </section>
 
@@ -481,7 +515,7 @@ export default function App() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap gap-2 text-xs">
+                  <div className="project-filters" style={{ '--index': ['All','Active','Closed'].indexOf(filter) }}>
                     {[
                       { key: 'All', label: 'All projects (' + projects.length + ')' },
                       { key: 'Active', label: 'Active (' + activeCount + ')' },
@@ -492,15 +526,6 @@ export default function App() {
                         aria-pressed={filter === tab.key}
                         type="button"
                         onClick={() => setFilter(tab.key)}
-                        className="rounded-xl border px-3 py-1.5 font-semibold"
-                        style={{
-                          borderColor:
-                            filter === tab.key ? 'var(--accent)' : 'var(--border)',
-                          backgroundColor:
-                            filter === tab.key ? 'var(--surface-2)' : 'transparent',
-                          color:
-                            filter === tab.key ? 'var(--accent)' : 'var(--muted)',
-                        }}
                       >
                         {tab.label}
                       </button>
@@ -518,12 +543,12 @@ export default function App() {
                   />
                 </div>
 
-                <div className="project-list rohaa-scroll" role="region" aria-label="Project list" ref={listRef}>
+                <div key={filter} className="project-list rohaa-scroll" role="region" aria-label="Project list" ref={listRef}>
                   {projects.length > 0 && !visibleProjects.length && (
                     <p role="status">No projects match your search or filter.</p>
                   )}
                   {visibleProjects.map((proj) => (
-                    <article className="brief-card" key={proj.id} data-new={highlightId === proj.id}>
+                    <article className="brief-card" key={proj.id} data-new={highlightId === proj.id} data-analysis={proj.analysisState}>
                       <button type="button" className="brief-open" onClick={() => setSelectedProjectId(proj.id)}>
                         <span className="brief-details">
                           <strong>{proj.title}</strong>
@@ -531,16 +556,17 @@ export default function App() {
                         </span>
                         <time dateTime={proj.createdAt}>{formatDateLabel(proj.createdAt)}</time>
                         <span className="brief-status" data-status={proj.status}>{proj.status}</span>
-                        {['Analysing', 'Failed'].includes(proj.analysisState) && (
-                          <span className="brief-state">{proj.analysisState}</span>
-                        )}
+                        {proj.analysisState === 'Analysing' ? (
+                          <AnalysisProgress compact startedAt={proj.analysisStartedAt} updating={!!proj.analysis} />
+                        ) : proj.analysisState === 'Failed' ? (
+                          <span className="analysis-failed">Open to retry →</span>
+                        ) : <span className="analysis-ready">✓ Ready</span>}
                       </button>
                       <div className="brief-tools">
-                        <button type="button" onClick={() => updateProject(proj.id, {
-                          status: proj.status === 'Active' ? 'Closed' : 'Active',
-                        })}>{proj.status === 'Active' ? 'Close' : 'Reopen'}</button>
+                        <button type="button" aria-label={'Edit ' + proj.title}
+                          onClick={() => setEditProjectId(proj.id)}>Edit</button>
                         <button type="button" aria-label={'Delete ' + proj.title} title="Delete project"
-                          onClick={() => setConfirmDeleteId(proj.id)}>
+                          onClick={() => { setDeleteTitle(''); setConfirmDeleteId(proj.id); }}>
                           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                             <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>
                           </svg>
@@ -600,75 +626,20 @@ export default function App() {
         onSubmitProject={handleCreateProject}
       />
 
-      {editProfileOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[5px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Edit profile"
-        >
-          <div
-            className="w-full max-w-md space-y-4 rounded-2xl border p-6 shadow-xl"
-            style={cardStyle}
-          >
-            <h2 className="text-lg font-bold">Edit profile</h2>
-            <input
-              type="text"
-              value={editName}
-              onChange={(e) => setEditName(e.target.value)}
-              placeholder="Full name"
-              className="w-full rounded-xl border px-3.5 py-2 text-sm outline-none"
-              style={inputStyle}
-            />
-            <input
-              type="text"
-              value={editRole}
-              onChange={(e) => setEditRole(e.target.value)}
-              placeholder="Professional role"
-              className="w-full rounded-xl border px-3.5 py-2 text-sm outline-none"
-              style={inputStyle}
-            />
-            <textarea
-              rows={2}
-              maxLength={200}
-              value={editBio}
-              onChange={(e) => setEditBio(e.target.value)}
-              placeholder="Short bio"
-              className="w-full rounded-xl border p-3 text-sm outline-none"
-              style={inputStyle}
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEditProfileOpen(false)}
-                className="rounded-xl border px-4 py-2 text-xs font-medium"
-                style={{ borderColor: 'var(--border)' }}
-              >
-                Cancel
-              </button>
-              <AnimatedActionButton
-                duration={450}
-                successHold={300}
-                onClick={() => {
-                  const updated = saveSessionProfile({
-                    ...session,
-                    fullName: editName.trim() || session.fullName,
-                    role: editRole.trim(),
-                    bio: editBio.trim(),
-                  });
-                  setSession(updated);
-                  setEditProfileOpen(false);
-                  return true;
-                }}
-              >
-                Update profile
-              </AnimatedActionButton>
-            </div>
-          </div>
-        </div>
-      )}
+      {editProfileOpen && <DetailsEditor profile={session} onClose={() => setEditProfileOpen(false)}
+        onSave={async patch => {
+          setSession(await saveSessionProfile(session, patch));
+          setEditProfileOpen(false);
+          showToast('Profile updated');
+        }} />}
+      {editingProject && <DetailsEditor project={editingProject} onClose={() => setEditProjectId(null)}
+        onSave={patch => {
+          updateProject(editingProject.id, patch);
+          setEditProjectId(null);
+          showToast('Project details updated');
+        }} />}
 
-      {confirmDeleteId && (
+      {deleteProject && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[5px]"
           role="dialog"
@@ -684,6 +655,12 @@ export default function App() {
               This permanently removes the project record from your local
               workspace.
             </p>
+            <label className="block text-sm">
+              Type <strong className="whitespace-pre-wrap break-all">{deleteProject.title}</strong> to confirm.
+              <input autoFocus autoComplete="off" value={deleteTitle}
+                onChange={e => setDeleteTitle(e.target.value)}
+                className="mt-2 w-full rounded-xl border p-3" style={inputStyle} />
+            </label>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
@@ -695,7 +672,9 @@ export default function App() {
               </button>
               <button
                 type="button"
+                disabled={deleteTitle !== deleteProject.title}
                 onClick={() => {
+                  if (deleteTitle !== deleteProject.title) return;
                   setProjects((prev) =>
                     prev.filter((p) => p.id !== confirmDeleteId)
                   );
@@ -704,7 +683,7 @@ export default function App() {
                   }
                   setConfirmDeleteId(null);
                 }}
-                className="rounded-xl px-3.5 py-2 font-semibold text-white"
+                className="rounded-xl px-3.5 py-2 font-semibold text-white disabled:opacity-40"
                 style={{ backgroundColor: 'var(--error)' }}
               >
                 Delete

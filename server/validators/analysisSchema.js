@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const confirmedSchema = z.object({
+export const confirmedSchema = z.object({
   id: z.string().min(1),
   requirement: z.string().min(1),
   category: z.enum([

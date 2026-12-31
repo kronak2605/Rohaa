@@ -1,3 +1,5 @@
+import SkillPicker from './SkillPicker';
+import { roles as ROLE_OPTIONS, mergeSkills } from '../services/skills';
 import BriefStory from './BriefStory';
 import './AuthPage.css';
 import { useEffect, useState } from 'react';
@@ -11,17 +13,6 @@ import {
   startGuestSession,
 } from '../services/authService';
 
-const ROLE_OPTIONS = [
-  'Frontend developer',
-  'Backend developer',
-  'Full-stack developer',
-  'UI/UX designer',
-  'Software developer',
-  'Freelancer',
-  'Project manager',
-  'Other',
-];
-
 const EXPERIENCE_OPTIONS = ['Beginner', '1–2 years', '3–5 years', '5+ years'];
 
 const PREFERENCE_OPTIONS = [
@@ -29,16 +20,6 @@ const PREFERENCE_OPTIONS = [
   'Small team',
   'Agency',
   'Student developer',
-];
-
-const SUGGESTED_SKILLS = [
-  'React',
-  'JavaScript',
-  'Node.js',
-  'Python',
-  'C++',
-  'Figma',
-  'WordPress',
 ];
 
 function getPasswordStrength(pw) {
@@ -109,6 +90,12 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
   function handleAvatarChange(e) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 1024 * 1024) {
+      setFormError('Choose a PNG, JPG or WebP profile photo up to 1 MB.');
+      e.target.value = '';
+      return;
+    }
+    setFormError('');
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -116,13 +103,6 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
       }
     };
     reader.readAsDataURL(file);
-  }
-
-  function addSkill(raw) {
-    const clean = raw.trim();
-    if (!clean || skills.includes(clean)) return;
-    setSkills((prev) => [...prev, clean]);
-    setSkillInput('');
   }
 
   async function handleSignIn(e) {
@@ -146,14 +126,14 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return 'Enter a valid email address.';
     }
-    if (username.trim().length < 3) {
-      return 'Choose a username with at least 3 characters.';
+    if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username.trim())) {
+      return 'Use 3–32 letters, numbers, dots, hyphens or underscores for the username.';
     }
     if (usernameStatus && usernameStatus.available === false) {
       return usernameStatus.reason || 'That username is unavailable.';
     }
-    if (password.length < 8) {
-      return 'Password must be at least 8 characters.';
+    if (password.length < 8 || !password.trim() || password.length > 256) {
+      return 'Enter a password of 8–256 characters.';
     }
     if (password !== confirmPassword) {
       return 'Passwords do not match.';
@@ -180,13 +160,14 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
         confirmPassword,
         role,
         experience,
-        skills,
+        skills: mergeSkills(skills, skillInput),
         preference,
         bio: bio.trim().slice(0, 200),
       });
       onAuthenticated(session);
       return true;
     } catch (err) {
+      if (err.status === 409) setRegStep(1);
       setFormError(err.message || 'Could not create account.');
       return false;
     }
@@ -218,7 +199,7 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
           <BriefStory />
         </section>
 
-        <section className="auth-panel stitched">
+        <section key={mode + regStep} className="auth-panel stitched">
           <div className="auth-content">
             <h2 className="text-2xl font-bold tracking-tight">{mode === 'signin' ? 'Welcome back' : regStep === 1 ? 'Join Rohaa' : 'Your profile'}</h2>
             <p className="mt-1 text-sm" style={{ color: 'var(--muted)' }}>
@@ -277,7 +258,7 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                     required
                     value={loginUsername}
                     onChange={(e) => setLoginUsername(e.target.value)}
-                    placeholder="Enter your username"
+                    autoComplete="username" placeholder="Username or email"
                     className="w-full rounded-xl border px-3.5 py-2.5 text-sm focus-visible:ring-2"
                     style={inputStyle}
                   />
@@ -296,7 +277,7 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                       required
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
-                      placeholder="Enter your password"
+                      autoComplete="current-password" placeholder="Enter your password"
                       className="w-full rounded-xl border px-3.5 py-2.5 pr-14 text-sm focus-visible:ring-2"
                       style={inputStyle}
                     />
@@ -319,7 +300,7 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                 )}
 
                 <div className="auth-action pt-1">
-                  <AnimatedActionButton type="submit" ariaLabel="Sign in" onClick={handleSignIn} className="w-full">
+                  <AnimatedActionButton type="submit" feedback ariaLabel="Sign in" onClick={handleSignIn} className="w-full">
                     Sign in
                   </AnimatedActionButton>
                 </div>
@@ -346,7 +327,7 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                       <div className="flex items-center gap-3 text-xs">
                         <label className="cursor-pointer font-medium underline" style={{ color: 'var(--accent)' }}>
                           {avatarUrl ? 'Replace photo' : 'Upload photo'}
-                          <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
+                          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleAvatarChange} className="hidden" />
                         </label>
                         {avatarUrl && (
                           <button
@@ -433,7 +414,7 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                           required
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          placeholder="Minimum 8 characters"
+                          autoComplete="new-password" placeholder="Minimum 8 characters"
                           className="w-full rounded-xl border px-3.5 py-2 pr-14 text-sm outline-none"
                           style={inputStyle}
                         />
@@ -463,7 +444,7 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                         required
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Re-enter your password"
+                        autoComplete="new-password" placeholder="Re-enter your password"
                         className="w-full rounded-xl border px-3.5 py-2 text-sm outline-none"
                         style={inputStyle}
                       />
@@ -476,7 +457,7 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                     )}
 
                     <button
-                      type="button"
+                      type="button" data-feedback=""
                       onClick={() => {
                         const errText = validateStep1();
                         if (errText) {
@@ -559,61 +540,8 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                       </div>
                     </div>
 
-                    <div>
-                      <label htmlFor="reg-skills" className="mb-1 block text-xs font-medium">
-                        Skills and technologies
-                      </label>
-                      <div className="flex gap-2">
-                        <input
-                          id="reg-skills"
-                          type="text"
-                          value={skillInput}
-                          onChange={(e) => setSkillInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              addSkill(skillInput);
-                            }
-                          }}
-                          placeholder="Type a skill and press Enter"
-                          className="flex-1 rounded-xl border px-3.5 py-2 text-sm outline-none"
-                          style={inputStyle}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => addSkill(skillInput)}
-                          className="rounded-xl border px-3 text-xs font-medium"
-                          style={{ borderColor: 'var(--border)' }}
-                        >
-                          Add
-                        </button>
-                      </div>
-
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {SUGGESTED_SKILLS.map((tag) => {
-                          const selected = skills.includes(tag);
-                          return (
-                            <button
-                              key={tag}
-                              type="button"
-                              onClick={() =>
-                                selected
-                                  ? setSkills((prev) => prev.filter((s) => s !== tag))
-                                  : addSkill(tag)
-                              }
-                              className="rounded-lg border px-2 py-1 text-xs"
-                              style={{
-                                borderColor: selected ? 'var(--accent)' : 'var(--border)',
-                                backgroundColor: selected ? 'var(--surface-2)' : 'transparent',
-                                color: selected ? 'var(--accent)' : 'var(--muted)',
-                              }}
-                            >
-                              {tag}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
+                    <SkillPicker role={role} skills={skills} onChange={setSkills}
+                      input={skillInput} onInput={setSkillInput} />
 
                     <div>
                       <div className="mb-1 flex items-center justify-between text-xs">
@@ -649,7 +577,7 @@ export default function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
                       >
                         Back
                       </button>
-                      <AnimatedActionButton type="submit" onClick={handleCreateAccount}>
+                      <AnimatedActionButton type="submit" feedback onClick={handleCreateAccount}>
                         Create account
                       </AnimatedActionButton>
                     </div>

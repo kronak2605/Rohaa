@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { verifyQuotes } from '../server/validators/evidenceValidator.js'
+import test from 'node:test'
+import { indexEvidence, resolveEvidence, verifyQuotes } from '../server/validators/evidenceValidator.js'
 
 const requestText =
   'I want three pages including Home, Menu, About and Contact.'
@@ -71,3 +72,23 @@ assert.throws(() => {
 console.log('Test 4 passed: Invalid contradiction evidence rejected')
 
 console.log('\nAll evidence verification tests passed!')
+test('source IDs restore exact quotes from the request and reply', () => {
+  const messages = ['The website should be mobile-friendly and fast.', 'Yes, by Friday.']
+  const { sources } = indexEvidence(messages)
+  const result = {
+    confirmed: [{ evidence: 'S2' }], unclear: [{ evidence: 'S1' }],
+    exclusions: [], expectationGaps: [], contradictions: [{ evidence: ['S1', 'S2'] }]
+  }
+  resolveEvidence(result, sources)
+  assert.equal(result.unclear[0].evidence, messages[0])
+  assert.equal(result.confirmed[0].evidence, messages[1])
+  assert.deepEqual(result.contradictions[0].evidence, messages)
+  verifyQuotes(messages, result)
+})
+
+test('rejects invented sources and abbreviated quotes', () => {
+  const { sources } = indexEvidence(['The website should be mobile-friendly and fast.'])
+  for (const evidence of ['S42', 'The website should be ... fast.']) {
+    assert.throws(() => resolveEvidence({ unclear: [{ evidence }] }, sources), /Unknown evidence/)
+  }
+})
