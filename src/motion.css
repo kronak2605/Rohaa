@@ -1,0 +1,173 @@
+/* Request activity follows the API lifecycle. The track has no estimated percentage. */
+.analysis-progress {
+  --signal:var(--accent);
+  display:flex;
+  gap:18px;
+  align-items:center;
+  padding:clamp(12px,2vw,32px) 0;
+  color:var(--signal);
+  width:100%;
+  min-width:0;
+}
+.analysis-progress svg {width:46px;flex:none}
+.analysis-progress .scan-line {stroke:var(--thread)}
+.progress-info {display:grid;gap:12px;flex:1;min-width:0}
+.progress-label {display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:600}
+.progress-label [role=status] {font:bold clamp(20px,2vw,26px) Georgia,serif}
+.progress-label [role=timer] {font-size:14px;font-variant-numeric:tabular-nums}
+.progress-caption {font-size:15px;line-height:1.55;color:var(--muted)}
+.progress-track {
+  display:block;
+  height:6px;
+  border-radius:8px;
+  overflow:hidden;
+  background:color-mix(in srgb,var(--signal) 18%,transparent);
+}
+.progress-track::before {
+  content:'';
+  display:block;
+  width:42%;
+  height:100%;
+  border-radius:inherit;
+  background:var(--signal);
+}
+.analysis-progress.compact {padding:0;gap:10px}
+.analysis-progress.compact svg {width:24px}
+.analysis-progress.compact .progress-info {gap:5px}
+.analysis-progress.compact [role=status] {font:600 14px/1.3 "Segoe UI",sans-serif}
+.analysis-progress.compact .progress-track {height:4px}
+#rohaa-top .brief-card .analysis-progress {
+  --signal:var(--row-active);
+  --thread:var(--row-text);
+  flex:1 0 100%;
+  color:var(--signal) !important;
+  padding:0 0 3px;
+}
+#rohaa-top .brief-card .analysis-ready {color:var(--row-active) !important;font-size:14px;font-weight:600}
+#rohaa-top .brief-card .analysis-failed {color:var(--row-delete) !important;font-size:14px;font-weight:600}
+#rohaa-top .brief-card[data-analysis=Analysing] {border-color:var(--row-active) !important}
+#rohaa-top .project-list {padding-block:3px 6px}
+.workspace-toast,.report-notice {pointer-events:none;max-width:calc(100vw - 48px)}
+#rohaa-top .report-notice {width:max-content;text-align:center}
+
+@media (prefers-reduced-motion:no-preference) {
+  .progress-track::before {animation:analysis-sweep 1.65s ease-in-out infinite alternate}
+  .analysis-progress .scan-line {animation:scan-message 1.65s ease-in-out infinite alternate}
+  #rohaa-top dialog[open],#rohaa-top [role=dialog] > div {animation:modal-in .24s cubic-bezier(.2,.85,.2,1)}
+  #rohaa-top dialog[open]::backdrop {animation:veil-in .22s ease}
+  #rohaa-top .report-notice,#rohaa-top .workspace-toast,.analysis-ready {animation:notice-in .25s ease-out}
+  #rohaa-top .brief-card,#rohaa-top .feature-switch button,
+  :is(#rohaa-top,#rohaa-auth) button:enabled {
+    transition:translate .18s ease,box-shadow .22s ease,border-color .2s ease,background-color .2s ease;
+  }
+  #rohaa-top .scope-filters button {position:relative}
+  #rohaa-top .scope-filters button::after {
+    content:'';
+    position:absolute;
+    bottom:-5px;
+    left:12%;
+    right:12%;
+    height:2px;
+    background:var(--accent);
+    border-radius:2px;
+    transform:scaleX(0);
+    transition:transform .23s cubic-bezier(.2,.8,.2,1);
+  }
+  #rohaa-top .scope-filters button[aria-pressed=true]::after {transform:scaleX(1)}
+}
+@media (hover:hover) and (pointer:fine) {
+  #rohaa-top .report .feature-switch button:hover {
+    border-color:var(--accent);
+    box-shadow:inset 0 0 0 1px var(--accent),0 4px 12px color-mix(in srgb,var(--accent) 12%,transparent);
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  #rohaa-top .brief-card:hover {translate:0 -2px}
+  :is(#rohaa-top,#rohaa-auth) button:enabled:hover:not(.brief-open,.brief-tools button,.feature-switch button,.scope-filters button,.project-filters button,[role=switch]) {
+    translate:0 -2px;
+  }
+  #rohaa-top .scope-filters button:enabled:hover::after {transform:scaleX(1)}
+  :is(#rohaa-top,#rohaa-auth) button:enabled:active {translate:0 0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .progress-track::before {width:100%;opacity:.65}
+  :is(#rohaa-top,#rohaa-auth) *, :is(#rohaa-top,#rohaa-auth) *::before,
+  :is(#rohaa-top,#rohaa-auth) *::after {animation:none !important;transition:none !important}
+}
+@keyframes analysis-sweep {from {transform:translateX(0)} to {transform:translateX(138%)}}
+@keyframes scan-message {from {transform:translateY(0)} to {transform:translateY(19px)}}
+@keyframes modal-in {from {opacity:0;transform:translateY(6px) scale(.97)} to {opacity:1;transform:none}}
+@keyframes veil-in {from {opacity:0} to {opacity:1}}
+@keyframes notice-in {from {opacity:0;translate:0 6px} to {opacity:1;translate:0 0}}
+
+
+.feature-cell {display:flex;min-width:0}
+.feature-cell > button {width:100%;min-width:0;overflow-wrap:anywhere}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  #rohaa-top .report .feature-cell > button {
+    position:relative;
+    isolation:isolate;
+    transform:perspective(900px) rotateX(0deg) rotateY(0deg);
+    transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .24s,border-color .2s,background-color .2s;
+  }
+  .feature-cell > button::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    border-radius:inherit;
+    background:radial-gradient(ellipse 64% 100% at var(--light-x,50%) var(--light-y,50%),
+      color-mix(in srgb,var(--accent) 15%,transparent),transparent 85%);
+    opacity:0;
+    transition:opacity .24s ease;
+  }
+  .feature-cell > button[aria-pressed=true]::before {
+    background:radial-gradient(ellipse 64% 100% at var(--light-x,50%) var(--light-y,50%),
+      #e4ffdc26,transparent 85%);
+  }
+  .feature-cell[data-tracking]:hover > button::before {opacity:1}
+  #rohaa-top .report .feature-cell[data-tracking]:hover > button {
+    transform:perspective(900px) translateY(-2px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    transition-duration:.12s,.22s,.2s,.2s;
+    box-shadow:0 9px 19px -8px #101f274d,inset 0 0 0 1px var(--accent);
+    border-color:var(--accent);
+  }
+}
+
+
+/* The ring stays centred on the pointer, including over native dialogs. */
+.pointer-glow {
+  --halo:38 109 82;
+  position:fixed;
+  inset:0 auto auto 0;
+  width:0;
+  height:0;
+  z-index:10000;
+  pointer-events:none;
+}
+[data-theme=dark] .pointer-glow {--halo:133 234 212}
+.pointer-glow::before,.pointer-glow::after {
+  content:'';
+  position:absolute;
+  left:0;
+  top:0;
+  translate:-50% -50%;
+  border-radius:50%;
+}
+.pointer-glow::before {
+  width:245px;
+  height:245px;
+  background:radial-gradient(circle,rgb(var(--halo) / .105),transparent 70%);
+}
+.pointer-glow::after {
+  width:24px;
+  height:24px;
+  border:1px solid rgb(var(--halo) / .55);
+  box-shadow:0 0 0 1px #fff3;
+  transition:scale .18s ease,opacity .18s ease;
+}
+.pointer-glow.over-control::after {scale:1.55;opacity:.7}
+@media print,(prefers-reduced-motion:reduce),(hover:none),(pointer:coarse) {
+  .pointer-glow {display:none}
+}

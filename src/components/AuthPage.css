@@ -1,0 +1,179 @@
+/* Keep the sign-in palette independent of the workspace theme. */
+:is(#rohaa-auth, #rohaa-top) {
+  --bg: #f6efdf;
+  --surface: #fffbf1;
+  --surface-2: #eee4d2;
+  --ink: #402a20;
+  --muted: #715c4b;
+  --story: #67422f;
+  --thread: #ad7854;
+  --border: #d4c4aa;
+  --forest: #285941;
+  --accent: #24543e;
+  --accent-ink: #fffdf5;
+  --error: #a52b22;
+  --success: var(--accent);
+  --nav-height: 78px;
+  --gap: clamp(16px, 1.6vw, 32px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: var(--gap);
+  gap: var(--gap);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+[data-theme="dark"] :is(#rohaa-auth, #rohaa-top) {
+  color-scheme: dark;
+  --bg: #101822;
+  --surface: #192534;
+  --surface-2: #243649;
+  --story: #203d4a;
+  --ink: #f2f6fa;
+  --muted: #b6c8d7;
+  --thread: #81b8c5;
+  --border: #3b5267;
+  --forest: #87dcca;
+  --accent: #8fe3ca;
+  --accent-ink: #10332f;
+  --error: #ffa89a;
+}
+:is(#rohaa-auth, #rohaa-top) .stitched {
+  position: relative;
+  border-radius: 26px;
+  border: 1px solid var(--border);
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 4px 0 #502b1315, 0 10px 20px -6px #42200d36 !important;
+}
+:is(#rohaa-auth, #rohaa-top) .auth-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 78px;
+  width: 95%;
+  margin-inline: auto;
+  padding: 12px clamp(24px, 3vw, 60px);
+}
+:is(#rohaa-auth, #rohaa-top) .auth-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr);
+  gap: var(--gap);
+  background: transparent !important;
+}
+:is(#rohaa-auth, #rohaa-top) .auth-story {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px clamp(24px, 2.3vw, 56px);
+  --thread: #ddbd90;
+  background: var(--story) !important;
+  color: #fff2d8 !important;
+  box-shadow: 0 5px 0 #381b092b, 0 14px 22px -7px #381b0952 !important;
+}
+:is(#rohaa-auth, #rohaa-top) .auth-story h1 {
+  font: 500 clamp(25px, 11.8cqi, 56px)/1.14 Georgia, serif;
+  letter-spacing: -.035em;
+  margin: 26px 0;
+  color: inherit !important;
+}
+:is(#rohaa-auth, #rohaa-top) .auth-story h1 > * { display: block; color: inherit !important; }
+:is(#rohaa-auth, #rohaa-top) .auth-story h1 em { color: #cce6bd !important; }
+:is(#rohaa-auth, #rohaa-top) .auth-story p { max-width: 33ch; line-height: 1.6; color: #f3dfc7 !important; }
+#rohaa-auth .auth-panel {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: clamp(32px, 3vw, 64px);
+}
+#rohaa-auth .auth-content { width: min(100%, 1000px); min-width: 0; }
+#rohaa-auth .auth-content > :is(h2,p) { text-align: center; }
+#rohaa-auth h2 { font: bold clamp(28px, 2.4vw, 40px)/1.2 Georgia, serif; }
+#rohaa-auth :is(h2,h3,label,button span) { color: inherit !important; }
+:is(#rohaa-auth, #rohaa-top) .auth-nav > span span:first-child { color: var(--ink) !important; }
+:is(#rohaa-auth, #rohaa-top) .auth-nav > span span:last-child { color: var(--accent) !important; }
+#rohaa-auth [role="switch"] span { color: var(--accent-ink) !important; }
+#rohaa-auth p { color: var(--muted) !important; }
+#rohaa-auth [role="alert"] { color: var(--error) !important; }
+#rohaa-auth :is(input:not([type=file]),select,textarea) {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border-color: var(--border) !important;
+  min-height: 46px;
+}
+#rohaa-auth input::placeholder { color: var(--muted) !important; }
+#rohaa-auth :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#rohaa-auth .auth-action > span { width: 100%; }
+#rohaa-auth .auth-action button:not(:disabled) { width: 100% !important; }
+#rohaa-auth button[type=submit] {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+#rohaa-auth button:enabled { cursor: pointer; }
+#rohaa-auth button:enabled:hover { filter: brightness(.94); }
+@media (max-width: 900px) {
+  :is(#rohaa-auth, #rohaa-top) { --gap: 12px; }
+  :is(#rohaa-auth, #rohaa-top) .auth-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  :is(#rohaa-auth, #rohaa-top) .auth-nav { min-height: 76px; }
+  :is(#rohaa-auth, #rohaa-top) .auth-story { padding: 24px; align-items: center; text-align: center; }
+  :is(#rohaa-auth, #rohaa-top) .auth-story :is(svg,p) { display: none; }
+  :is(#rohaa-auth, #rohaa-top) .auth-story h1 { font-size: clamp(20px,5vw,28px); margin: 0; }
+  :is(#rohaa-auth, #rohaa-top) .auth-story h1 span { display: inline; }
+  #rohaa-auth .auth-panel { padding: 30px 22px; }
+  #rohaa-auth .auth-content > .grid button { font-size: 13px; }
+}
+
+#rohaa-auth[data-mode="signup"] {
+  --form-gap: clamp(10px, 1.7vh, 20px);
+}
+#rohaa-auth[data-mode="signup"] .auth-panel { padding-block: clamp(24px, 3vh, 44px); }
+#rohaa-auth[data-mode="signup"] .auth-content > :is(.grid,.signup-body,.auth-action) {
+  margin-top: var(--form-gap);
+}
+#rohaa-auth[data-mode="signup"] .auth-action { padding-top: var(--form-gap); }
+#rohaa-auth .signup-fields {
+  display: grid;
+  gap: var(--form-gap) 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#rohaa-auth .signup-fields > :is(button, [role=alert], .profile-actions) { grid-column: 1 / -1; }
+#rohaa-auth .signup-fields > div { min-width: 0; }
+#rohaa-auth .profile-fields input { min-width: 0; }
+#rohaa-auth .profile-fields textarea { min-height: 86px; }
+@media (max-width: 680px) {
+  #rohaa-auth .signup-fields { grid-template-columns: minmax(0, 1fr); }
+  #rohaa-auth .profile-actions { flex-wrap: wrap; }
+}
+@media (min-width: 681px) and (max-height: 780px) {
+  #rohaa-auth[data-mode="signup"] { --gap: 12px; --form-gap: 9px; }
+  #rohaa-auth[data-mode="signup"] .auth-nav { min-height: 72px; }
+  #rohaa-auth[data-mode="signup"] .auth-content h2 { font-size: 26px; }
+  #rohaa-auth[data-mode="signup"] .signup-fields :is(input,select) { min-height: 40px; padding-block: 7px; }
+  #rohaa-auth[data-mode="signup"] .auth-story { padding-block: 22px; }
+  #rohaa-auth[data-mode="signup"] .auth-story svg { width: 100px; }
+}
+
+
+.skill-picker {min-width:0;font-size:14px}
+.skill-picker > label {display:block;font-weight:600;margin-bottom:5px}
+.skill-input {display:flex;gap:8px}
+.skill-input input {flex:1;min-width:0;padding:10px 13px;border:1px solid var(--border);border-radius:12px;font-size:15px}
+#rohaa-top .editor-fields .skill-input input {width:auto;margin:0}
+.skill-input button {border-radius:12px;background:var(--accent);color:var(--accent-ink);padding:0 16px;font-weight:600}
+.skill-input button:disabled {opacity:.55;cursor:default}
+.skill-selected,.skill-suggestions {display:flex;flex-wrap:wrap;gap:6px}
+.skill-selected:not(:empty),.skill-suggestions,.skill-hint {margin-top:9px}
+.skill-picker :is(.skill-selected,.skill-suggestions) button {
+  padding:5px 9px;border-radius:9px;font-size:13px;line-height:1.35;
+  border:1px solid var(--border);max-width:100%;overflow-wrap:anywhere;color:var(--muted)
+}
+.skill-picker .skill-selected button {
+  background:var(--surface-2);color:var(--accent);border-color:var(--accent);font-weight:600
+}
+.skill-picker .skill-suggestions button:hover {border-color:var(--accent);color:var(--accent)}
+.skill-hint {color:var(--muted);font-size:13px}
