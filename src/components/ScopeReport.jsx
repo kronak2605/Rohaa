@@ -11,9 +11,9 @@ function Table({ columns, rows, widths, empty }) {
   </table>;
 }
 
-const quote = text => text ? '“' + text + '”' : '—';
+const quote = text => text ? '“' + (text.length > 220 ? text.slice(0, 219).trimEnd() + '…' : text) + '”' : '—';
 
-export default function ScopeReport({ project, groups, messages, brief, tasks, checked, questions }) {
+export default function ScopeReport({ project, groups, brief, tasks, checked, questions }) {
   const data = project.analysis;
   const client = project.client || {};
   const fields = [
@@ -24,7 +24,7 @@ export default function ScopeReport({ project, groups, messages, brief, tasks, c
   ];
   const findings = groups.flatMap(([label, items]) => items.map(item => [
     typeof item === 'string' ? item : item.requirement || item.term || item.decision || item.title || item.text,
-    quote(item.evidence || item.quote), item.type || (item.excluded ? 'Excluded' : label),
+    quote(item.evidence || item.quote), <span className="print-category">{item.type || (item.excluded ? 'Excluded' : label)}</span>,
     item.decisionNeeded || item.reason || '',
   ]));
   const gaps = (data.expectationGaps || []).map(g => [
@@ -32,8 +32,8 @@ export default function ScopeReport({ project, groups, messages, brief, tasks, c
     g.interpretationA || g.optionA, g.interpretationB || g.optionB, '□ A    □ B',
   ]);
   const conflicts = (data.contradictions || []).map(c => [
-    typeof c === 'string' ? c : c.evidence?.[0] || c.a || c.first || c.issue,
-    c.evidence?.slice(1).join('\n') || c.b || c.second, '', '□ Open\n□ Resolved',
+    typeof c === 'string' ? c : quote(c.evidence?.[0] || c.a || c.first || c.issue),
+    c.evidence?.slice(1).map(quote).join('\n') || quote(c.b || c.second), c.question, '□ Open\n□ Resolved',
   ]);
 
   return createPortal(<div id="scope-print">
@@ -42,12 +42,8 @@ export default function ScopeReport({ project, groups, messages, brief, tasks, c
     <div className="print-fields">{fields.map(([label, value]) =>
       <div key={label}><b>{label}</b>{value || 'To be confirmed'}</div>)}</div>
     <div className="sheet-block">
-      <h2>1. Original Client Message &amp; Evidence-Linked Brief</h2>
-      {messages.map(({text, at}, i) => <div key={i} className="print-message">
-        <b>{i ? 'Reply ' + i : 'Original request'}{at && ' · ' + new Date(at).toLocaleString()}</b>
-        <div>{text}</div>
-      </div>)}
-      <Table columns={['Finding / Requirement','Exact client quote','Category','Clarification']}
+      <h2>1. Evidence-Linked Brief</h2>
+      <Table columns={['Finding / Requirement','Client excerpt','Category','Clarification']}
         rows={findings} widths={[30,30,15,25]} empty="To be confirmed" />
     </div>
     <div className="sheet-block">
@@ -59,7 +55,7 @@ export default function ScopeReport({ project, groups, messages, brief, tasks, c
     <h1>Contradiction Detection &amp; Living Brief</h1>
     <div className="sheet-block">
       <h2>3. Contradiction Detection Log</h2>
-      <Table columns={['Instruction A','Conflicting instruction B','Agreed resolution','Status']}
+      <Table columns={['Instruction A','Conflicting instruction B','Decision needed','Status']}
         rows={conflicts} widths={[28,28,27,17]} empty="No open contradictions identified." />
     </div>
     <div className="sheet-block">
@@ -72,13 +68,22 @@ export default function ScopeReport({ project, groups, messages, brief, tasks, c
     </div>
     <div className="sheet-block">
       <h2>5. Living Brief — Agreed Deliverables</h2>
-      <div className="print-brief">{brief || 'To be confirmed'}</div>
+      <div className="print-brief">
+        {(brief || 'To be confirmed').split(/\n\n+/).map((section, index) => {
+          const [heading, ...lines] = section.split('\n');
+          if (project.editedBrief === brief || !lines.length) return <p key={index}>{section}</p>;
+          return <div key={index}>
+            <b>{heading}</b>{lines.map((line, i) => <div key={i}>{line}</div>)}
+          </div>;
+        })}
+      </div>
       <Table columns={['Done','Agreed deliverable','Phase','Owner / due date']}
         widths={[9,49,17,25]} rows={tasks.map((task,i) => [
           checked.includes(task) ? '☑' : '□', task, '□ P1  □ P2', data.deliverables?.[i]?.owner || '',
         ])} empty="To be confirmed" />
     </div>
     <div className="sign-off">
+      <h2>Client sign-off</h2>
       By signing, both parties approve the scope, resolutions and delivery phases recorded here.
       <div><span>Client signature &amp; name</span><span>Project lead signature</span><span>Date signed</span></div>
     </div>

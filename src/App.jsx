@@ -189,7 +189,7 @@ function Workspace({ account, theme, setTheme, onSignOut }) {
       });
       showToast(project.analysis ? 'Brief updated' : 'Your project brief is ready');
     } catch (err) {
-      showToast('Analysis paused. Open the project to retry.');
+      showToast(err.status === 429 ? err.message : 'Analysis paused. Open the project to retry.');
       updateProject(project.id, {
         analysisState: 'Failed',
         analysisError: err.message || 'Backend analysis service unavailable.',

@@ -22,6 +22,7 @@ export async function apiRequest(path, options = {}) {
     const messages = {
       400: 'Check the request and replies, then try again.',
       413: 'This conversation is too large for analysis.',
+      429: 'Analysis limit reached. Retry in ' + (res.headers.get('Retry-After') || '60') + ' seconds.',
       502: 'Rohaa could not verify the analysis. Please retry.',
       503: 'Analysis is busy. Please retry shortly.',
     };
