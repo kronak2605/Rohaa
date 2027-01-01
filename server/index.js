@@ -7,6 +7,7 @@ import express from 'express'
 import dotenv from 'dotenv'
 import process from 'node:process'
 
+import { analysisLimit } from './services/analysisLimit.js'
 import analysisRoutes from './routes/analysisRoutes.js'
 
 dotenv.config()
@@ -45,6 +46,7 @@ app.use(express.json({
 
 // Analysis routes
 
+app.post('/api/analyze', analysisLimit(pool, hosted))
 app.use('/api', analysisRoutes)
 
 // Handle invalid JSON and oversized requests

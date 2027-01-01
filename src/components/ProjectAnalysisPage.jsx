@@ -345,7 +345,7 @@ export default function ProjectAnalysisPage({ project, onBack, onUpdateProject, 
           </>}
         </div>
       </div>
-      {ready && !busy && !needsRefresh && <ScopeReport project={project} groups={groups} messages={messages}
+      {ready && !busy && !needsRefresh && <ScopeReport project={project} groups={groups}
         brief={brief} tasks={tasks} checked={checked} questions={questions} />}
       {notice && <div className="report-notice" role="status">{notice}</div>}
     </div>
